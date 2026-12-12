@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<title>SEOUL 2026｜12/17–12/21 首爾手機行程與路線規劃</title>
+<style>
+  :root {
+    --bg: #F6F5F1;
+    --surface: #FFFFFF;
+    --surface-soft: #F0EFEA;
+    --text: #1C1E21;
+    --text-muted: #586069;
+    --border: #E2E0D8;
+    --accent: #244054;
+    --accent-soft: #EAF0F4;
+    --accent-border: #C4D4DF;
+    --shadow: 0 2px 10px rgba(20, 24, 30, 0.05);
+    --radius: 14px;
+  }
+
+  /* 每日主題色系（延續原 PDF 視覺辨識） */
+  body[data-day="1"] { --accent: #223E52; --accent-soft: #E9F0F5; --accent-border: #C2D3DF; }
+  body[data-day="2"] { --accent: #2E5A44; --accent-soft: #EBF3EE; --accent-border: #C2D9CC; }
+  body[data-day="3"] { --accent: #4D3D66; --accent-soft: #F0EDF5; --accent-border: #D2C9E0; }
+  body[data-day="4"] { --accent: #235968; --accent-soft: #E9F3F5; --accent-border: #BFD8DF; }
+  body[data-day="5"] { --accent: #6E4B32; --accent-soft: #F4EFEA; --accent-border: #DECFC2; }
+  body[data-day="all"] { --accent: #244054; --accent-soft: #EAF0F4; --accent-border: #C4D4DF; }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    margin: 0;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+    line-height: 1.55;
+    font-size: 15px;
+  }
+
+  /* 頂部固定導覽列 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(246, 245, 241, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px 8px;
+  }
+
+  .topbar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 680px;
+    margin: 0 auto 8px;
+  }
+
+  .brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .quick-tools {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tool-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tool-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* 日期切換膠囊列 */
+  .day-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 680px;
+    margin: 0 auto;
+    padding-bottom: 2px;
+  }
+
+  .day-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    flex: 0 0 auto;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    border-radius: 10px;
+    padding: 6px 11px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s ease;
+  }
+
+  .tab-btn .t-date {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .tab-btn .t-sub {
+    display: block;
+    font-size: 11px;
+    opacity: 0.85;
+    margin-top: 1px;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  /* 主容器 */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 14px 20px;
+  }
+
+  .day-section {
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .day-section.active {
+    display: block;
+  }
+
+  body[data-day="all"] .day-section {
+    display: block;
+    margin-bottom: 28px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 每日 Hero 卡片 */
+  .hero-card {
+    background: var(--day-color, var(--accent));
+    color: #FFFFFF;
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  }
+
+  .hero-kicker {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    opacity: 0.82;
+    font-weight: 600;
+  }
+
+  .hero-main {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 2px 0 4px;
+    flex-wrap: wrap;
+  }
+
+  .hero-date {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-area {
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.92;
+  }
+
+  .hero-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 2px 0 10px;
+  }
+
+  .hero-banner {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* 路線規劃總覽模組（核心新增） */
+  .route-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .route-box-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .route-box-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--day-color, var(--accent));
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .route-badge {
+    font-size: 11px;
+    background: var(--day-soft, var(--accent-soft));
+    color: var(--day-color, var(--accent));
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  /* 視覺化站點路線圖 */
+  .route-flow {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 0 8px;
+  }
+
+  .route-flow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .route-node {
+    flex: 1 0 auto;
+    min-width: 82px;
+    background: var(--day-soft, var(--accent-soft));
+    border: 1px solid var(--day-border, var(--accent-border));
+    border-radius: 10px;
+    padding: 7px 9px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  .route-node .rn-step {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--day-color, var(--accent));
+    opacity: 0.85;
+  }
+
+  .route-node .rn-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+
+  .route-node .rn-mode {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .route-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--day-color, var(--accent));
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 2px;
+    flex-shrink: 0;
+  }
+
+  .route-legs {
+    border-top: 1px dashed var(--border);
+    margin-top: 6px;
+    padding-top: 8px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .leg-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .leg-tag {
+    flex-shrink: 0;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-top: 1px;
+  }
+
+  /* 時間軸行程卡片 */
+  .timeline {
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 16px;
+  }
+
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--day-border, var(--accent-border));
+  }
+
+  .tl-item {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    left: -17px;
+    top: 16px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--day-color, var(--accent));
+    border: 2px solid var(--bg);
+  }
+
+  .tl-item.meal {
+    background: linear-gradient(to right, var(--day-soft, var(--accent-soft)), #FFFFFF 45%);
+  }
+
+  .tl-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  .tl-time {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--day-color, var(--accent));
+    white-space: nowrap;
+  }
+
+  .tl-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .tl-desc {
+    font-size: 13.5px;
+    color: #3A4047;
+    margin: 4px 0 8px;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    background: var(--day-soft, var(--accent-soft));
+    color: var(--day-color, var(--accent));
+    border: 1px solid var(--day-border, var(--accent-border));
+    transition: opacity 0.15s;
+  }
+
+  .chip:active {
+    opacity: 0.7;
+  }
+
+  .chip.naver::before {
+    content: "N";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: #03C75A;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+  }
+
+  .chip.google::before {
+    content: "G";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: #4285F4;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .chip.web::before {
+    content: "↗";
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  /* 備選餐飲區塊 */
+  .alt-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .alt-header {
+    background: var(--day-soft, var(--accent-soft));
+    padding: 8px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--day-border, var(--accent-border));
+  }
+
+  .alt-header strong {
+    font-size: 13.5px;
+    color: var(--day-color, var(--accent));
+  }
+
+  .alt-header span {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .alt-row {
+    padding: 10px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .alt-row:last-child {
+    border-bottom: none;
+  }
+
+  .alt-info h4 {
+    margin: 0 0 2px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .alt-info p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  /* 備註與天氣警示卡 */
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--day-color, var(--accent));
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .note-card strong {
+    display: block;
+    color: var(--day-color, var(--accent));
+    margin-bottom: 3px;
+    font-size: 13.5px;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .legend-note {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin: 14px 0 6px;
+  }
+
+  /* 底部快速住宿與常用資訊抽屜 */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  .bottom-btn {
+    flex: 1;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  /* 資訊彈窗 */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15, 20, 26, 0.5);
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    background: var(--surface);
+    width: 100%;
+    max-width: 680px;
+    border-radius: 18px 18px 0 0;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    max-height: 82vh;
+    overflow-y: auto;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .close-btn {
+    appearance: none;
+    border: none;
+    background: var(--surface-soft);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .info-grid {
+    display: grid;
+    gap: 10px;
+    font-size: 13.5px;
+  }
+
+  .info-card {
+    background: var(--surface-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .info-card .label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .info-card .val {
+    font-weight: 700;
+    margin-top: 2px;
+    word-break: break-all;
+  }
+
+  .copy-tag {
+    display: inline-block;
+    margin-top: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body data-day="1">
+
+<!-- 頂部固定導覽列 -->
+<header class="topbar">
+  <div class="topbar-head">
+    <div class="brand">SEOUL 2026｜12/17–12/21</div>
+    <div class="quick-tools">
+      <button type="button" class="tool-btn" id="toggleAllBtn" onclick="toggleAllDays()">展開全部 5 天</button>
+    </div>
+  </div>
+  <nav class="day-tabs" aria-label="行程日期切換">
+    <button type="button" class="tab-btn active" data-target="1" onclick="selectDay('1')">
+      <span class="t-date">12/17 四</span>
+      <span class="t-sub">抵達忠武路</span>
+    </button>
+    <button type="button" class="tab-btn" data-target="2" onclick="selectDay('2')">
+      <span class="t-date">12/18 五</span>
+      <span class="t-sub">MMCA·北村</span>
+    </button>
+    <button type="button" class="tab-btn" data-target="3" onclick="selectDay('3')">
+      <span class="t-date">12/19 六</span>
+      <span class="t-sub">Leeum·清潭</span>
+    </button>
+    <button type="button" class="tab-btn" data-target="4" onclick="selectDay('4')">
+      <span class="t-date">12/20 日</span>
+      <span class="t-sub">龐畢度·南山</span>
+    </button>
+    <button type="button" class="tab-btn" data-target="5" onclick="selectDay('5')">
+      <span class="t-date">12/21 一</span>
+      <span class="t-sub">金浦返台</span>
+    </button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- ==================== DAY 1 ==================== -->
+  <section class="day-section active" id="day-1" style="--day-color:#223E52; --day-soft:#E9F0F5; --day-border:#C2D3DF;">
+    <div class="hero-card">
+      <div class="hero-kicker">SEOUL 2026 · PAGE 1 / 5</div>
+      <div class="hero-main">
+        <span class="hero-date">12/17</span>
+        <span class="hero-area">週四 · 仁川 · 忠武路</span>
+      </div>
+      <div class="hero-title">抵達首爾</div>
+      <div class="hero-banner">CI162 桃園 T1 → 仁川 T1（依機票）</div>
+    </div>
+
+    <!-- 路線規劃總覽 -->
+    <div class="route-box">
+      <div class="route-box-header">
+        <span class="route-box-title">🧭 當日路線規劃總覽</span>
+        <span class="route-badge">機場巴士直達線</span>
+      </div>
+      <div class="route-flow">
+        <a class="route-node" href="https://www.google.com/maps/search/?api=1&query=%E6%A1%83%E5%9C%92%E5%9C%8B%E9%9A%9B%E6%A9%9F%E5%A0%B4%20%E7%AC%AC%E4%B8%80%E8%88%AA%E5%BB%88" target="_blank">
+          <span class="rn-step">起點</span>
+          <span class="rn-name">桃園 T1</span>
+          <span class="rn-mode">15:30 起飛</span>
+        </a>
+        <div class="route-arrow">✈<span>2h45m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%AD1%ED%84%B0%EB%AF%B8%EB%84%90" target="_blank">
+          <span class="rn-step">入境</span>
+          <span class="rn-name">仁川 T1</span>
+          <span class="rn-mode">5B-4 月台</span>
+        </a>
+        <div class="route-arrow">🚌<span>6001</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EC%B6%A9%EB%AC%B4%EB%A1%9C%EC%97%AD%20%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84%20%ED%95%9C%EA%B5%AD%EC%9D%98%EC%A7%91%2002152" target="_blank">
+          <span class="rn-step">下車</span>
+          <span class="rn-name">忠武路站</span>
+          <span class="rn-mode">步行 5–10 分</span>
+        </a>
+        <div class="route-arrow">🚶<span>366m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EA%BC%AC%EB%AA%A8%EA%B9%8C%EC%82%AC%20%EB%A0%88%EC%A7%80%EB%8D%98%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%2024" target="_blank">
+          <span class="rn-step">住宿</span>
+          <span class="rn-name">COMOCASA</span>
+          <span class="rn-mode">忠武路 24</span>
+        </a>
+      </div>
+      <div class="route-legs">
+        <div class="leg-item"><span class="leg-tag">巴士</span><span>T1 1F <strong>5B-4 搭 6001</strong>（認忠武路站）或 <strong>5B-2 搭 6015</strong>（認 PJ Hotel／忠武路），成人 ₩17,000。</span></div>
+        <div class="leg-item"><span class="leg-tag">備案</span><span>若實際抵達 T2，直接到 B1 搭 6001（29 號）或 6015（28 號）；太晚可查 AREX 轉地鐵 4 號線。</span></div>
+      </div>
+    </div>
+
+    <!-- 時間軸 -->
+    <div class="timeline">
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">12:45 起</span>
+          <span class="tl-title">午餐首選｜三商巧福</span>
+        </div>
+        <p class="tl-desc">從桃園 T1 報到區搭電梯或手扶梯到 B1 美食街，約 5–10 分。安檢前。</p>
+        <div class="chip-row">
+          <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E5%95%86%E5%B7%A7%E7%A6%8F%20%E6%A1%83%E5%9C%92%E6%A9%9F%E5%A0%B4%20%E7%AC%AC%E4%B8%80%E8%88%AA%E5%BB%88" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">15:30</span>
+          <span class="tl-title">CI162 桃園起飛</span>
+        </div>
+        <p class="tl-desc">依你提供的機票。公開班表列 15:40，出發前核對華航航班動態。</p>
+        <div class="chip-row">
+          <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E6%A1%83%E5%9C%92%E5%9C%8B%E9%9A%9B%E6%A9%9F%E5%A0%B4%20%E7%AC%AC%E4%B8%80%E8%88%AA%E5%BB%88" target="_blank">桃園 T1</a>
+          <a class="chip web" href="https://booking.china-airlines.com/FlightStatus/?country=tw&locale=zh" target="_blank">華航航班</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">19:15</span>
+          <span class="tl-title">抵達仁川 T1（依機票）</span>
+        </div>
+        <p class="tl-desc">公開班表列 T2，抵達航廈以華航及當天航班資訊為準。通關、取行李約 45–90 分。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%AD1%ED%84%B0%EB%AF%B8%EB%84%90" target="_blank">仁川 T1</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">20:10 起</span>
+          <span class="tl-title">搭 6001 到忠武路</span>
+        </div>
+        <p class="tl-desc">T1 1F 5B-4 搭 6001；6015 在 5B-2。成人 ₩17,000，含候車約 75–105 分，步行約 5–10 分。6001 認忠武路站，6015 認 PJ Hotel／忠武路。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%B6%A9%EB%AC%B4%EB%A1%9C%EC%97%AD%20%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84%20%ED%95%9C%EA%B5%AD%EC%9D%98%EC%A7%91%2002152" target="_blank">6001 下車站</a>
+          <a class="chip naver" href="https://map.naver.com/p/search/%ED%98%B8%ED%85%94%ED%94%BC%EC%A0%9C%EC%9D%B4%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%EC%97%AD%20%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4" target="_blank">6015 下車站</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">21:30 起</span>
+          <span class="tl-title">COMOCASA residence 入住</span>
+        </div>
+        <p class="tl-desc">서울 중구 충무로 24。實際依通關與交通；先備妥晚到入住指示與門禁碼。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EA%BC%AC%EB%AA%A8%EA%B9%8C%EC%82%AC%20%EB%A0%88%EC%A7%80%EB%8D%98%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%2024" target="_blank">住宿地圖</a>
+        </div>
+      </div>
+
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">入住後</span>
+          <span class="tl-title">晚餐首選｜黃土谷</span>
+        </div>
+        <p class="tl-desc">從住宿步行約 8–12 分，往忠武路站、서애로。店家資訊列 24 小時。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/24%EC%8B%9C%EC%B0%B8%EC%88%AF%EA%B5%AC%EC%9D%B4%20%ED%99%A9%ED%86%A0%EA%B3%A8%20%EC%B6%A9%EB%AC%B4%EB%A1%9C" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 備選 -->
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>午餐備選</strong>
+        <span>從 桃園 T1 報到區 出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>麥記燒臘｜便當</h4>
+          <p>從桃園 T1 報到區搭電梯或手扶梯到 B1 美食街，約 5–10 分。安檢前。</p>
+        </div>
+        <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E9%BA%A5%E8%A8%98%E7%87%92%E8%87%98%20%E6%A1%83%E5%9C%92%E6%A9%9F%E5%A0%B4%20%E7%AC%AC%E4%B8%80%E8%88%AA%E5%BB%88" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>晚餐備選</strong>
+        <span>從 COMOCASA（機場選項除外）出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>正誠血腸湯｜忠武路</h4>
+          <p>從住宿步行約 8–12 分，往忠武路站、서애로。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EC%A0%95%EC%84%B1%EC%88%9C%EB%8C%80%20%EC%84%9C%EC%9A%B8%EC%B6%A9%EB%AC%B4%EB%A1%9C%EC%A0%90" target="_blank">地圖</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>韓食美館｜仁川 T1</h4>
+          <p>若先在機場吃：從仁川 T1 入境出口沿 1F 走約 3–8 分，到中央公共區。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%ED%95%9C%EC%8B%9D%EB%AF%B8%EA%B4%80%20%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%AD%20%EC%A0%9C1%EC%97%AC%EA%B0%9D%ED%84%B0%EB%AF%B8%EB%84%90" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <strong>接駁備案與官方班表</strong>
+      若實際抵達 T2，直接到 B1 搭 6001（29 號）或 6015（28 號）。太晚可查 AREX 與地鐵末班。
+      <div class="footer-links">
+        <a class="chip web" href="https://flyteam.jp/en/airline_route/tpe_icn/flight_schedule" target="_blank">公開班表</a>
+        <a class="chip web" href="https://www.airportlimousine.co.kr/sub/sub01.php?cat_no=4" target="_blank">6001 官方</a>
+        <a class="chip web" href="https://airportlimousine.co.kr/sub/sub01.php?cat_no=47" target="_blank">6015 官方</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DAY 2 ==================== -->
+  <section class="day-section" id="day-2" style="--day-color:#2E5A44; --day-soft:#EBF3EE; --day-border:#C2D9CC;">
+    <div class="hero-card">
+      <div class="hero-kicker">SEOUL 2026 · PAGE 2 / 5</div>
+      <div class="hero-main">
+        <span class="hero-date">12/18</span>
+        <span class="hero-area">週五 · 三清洞 · 北村 · 鐘路</span>
+      </div>
+      <div class="hero-title">美術館與冬夜燈節</div>
+      <div class="hero-banner">10:00–12:00 MMCA 已預訂</div>
+    </div>
+
+    <!-- 路線規劃總覽 -->
+    <div class="route-box">
+      <div class="route-box-header">
+        <span class="route-box-title">🧭 當日路線規劃總覽</span>
+        <span class="route-badge">三清洞 → 北村 → 光化門順向步行</span>
+      </div>
+      <div class="route-flow">
+        <a class="route-node" href="https://map.naver.com/p/search/%EC%95%88%EA%B5%AD%EC%97%AD" target="_blank">
+          <span class="rn-step">3號線</span>
+          <span class="rn-name">安國站</span>
+          <span class="rn-mode">08:00 貝果選配</span>
+        </a>
+        <div class="route-arrow">🚶<span>15m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EA%B5%AD%EB%A6%BD%ED%98%84%EB%8C%80%EB%AF%B8%EC%88%A0%EA%B4%80%20%EC%84%9C%EC%9A%B8" target="_blank">
+          <span class="rn-step">10:00</span>
+          <span class="rn-name">MMCA</span>
+          <span class="rn-mode">徐道獲展</span>
+        </a>
+        <div class="route-arrow">🚶<span>10m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EB%B6%81%EC%B4%8C%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84" target="_blank">
+          <span class="rn-step">13:30</span>
+          <span class="rn-name">北村·雲峴宮</span>
+          <span class="rn-mode">往南步行</span>
+        </a>
+        <div class="route-arrow">🚶<span>20m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EA%B4%91%ED%99%94%EB%AC%B8%EA%B4%91%EC%9E%A5" target="_blank">
+          <span class="rn-step">17:30</span>
+          <span class="rn-name">光化門·清溪川</span>
+          <span class="rn-mode">市集與燈節</span>
+        </a>
+      </div>
+      <div class="route-legs">
+        <div class="leg-item"><span class="leg-tag">去程</span><span>乙支路 3 街站搭地鐵 <strong>3 號線</strong>至安國站（含步行約 20–30 分）。</span></div>
+        <div class="leg-item"><span class="leg-tag">步行</span><span>MMCA → 北村 → 雲峴宮 → 光化門市集 → 清溪廣場 → 三一橋全程由北往南順走，晚餐後直接步行回忠武路／明洞住宿。</span></div>
+      </div>
+    </div>
+
+    <!-- 時間軸 -->
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">08:00</span>
+          <span class="tl-title">安國買貝果（可選）</span>
+        </div>
+        <p class="tl-desc">乙支路 3 街站搭 3 號線到安國，含步行約 20–30 分。優先外帶，09:15 前離店；走到 MMCA 約 12–18 分。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EB%9F%B0%EB%8D%98%EB%B2%A0%EC%9D%B4%EA%B8%80%EB%AE%A4%EC%A7%80%EC%97%84%20%EC%95%88%EA%B5%AD%EC%A0%90" target="_blank">London Bagel Museum</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">10:00–12:00</span>
+          <span class="tl-title">MMCA Seoul｜已預訂</span>
+        </div>
+        <p class="tl-desc">建議 09:45 抵達。首爾館，主看徐道獲展。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EA%B5%AD%EB%A6%BD%ED%98%84%EB%8C%80%EB%AF%B8%EC%88%A0%EA%B4%80%20%EC%84%9C%EC%9A%B8" target="_blank">MMCA 首爾館</a>
+        </div>
+      </div>
+
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">12:15</span>
+          <span class="tl-title">午餐首選｜安岩</span>
+        </div>
+        <p class="tl-desc">從 MMCA 沿北村路 5 街往安國方向步行約 8–12 分。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%95%88%EC%95%94%20%EB%B6%81%EC%B4%8C%EB%A1%9C5%EA%B8%B8%2010" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">13:30</span>
+          <span class="tl-title">北村韓屋村</span>
+        </div>
+        <p class="tl-desc">從午餐店步行約 5–15 分進北村。住宅紅區 10:00–17:00 開放。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EB%B6%81%EC%B4%8C%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84" target="_blank">北村韓屋村</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">15:30–16:20</span>
+          <span class="tl-title">雲峴宮</span>
+        </div>
+        <p class="tl-desc">北村步行約 15–25 分，看看仍在原址的朝鮮晚期宅邸。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%9A%B4%ED%98%84%EA%B6%81" target="_blank">雲峴宮</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">17:30–19:20</span>
+          <span class="tl-title">光化門市集 → 清溪川</span>
+        </div>
+        <p class="tl-desc">雲峴宮步行約 20–25 分。17:30 逛市集，18:20 看城門投影；走約 10–15 分到清溪廣場，沿溪散步。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EA%B4%91%ED%99%94%EB%AC%B8%20%EB%A7%88%EC%BC%93%20%EA%B4%91%ED%99%94%EB%AC%B8%EA%B4%91%EC%9E%A5" target="_blank">光化門市集</a>
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%B2%AD%EA%B3%84%EA%B4%91%EC%9E%A5" target="_blank">清溪廣場</a>
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%B2%AD%EA%B3%84%EC%B2%9C%20%EC%82%BC%EC%9D%BC%EA%B5%90" target="_blank">三一橋</a>
+        </div>
+      </div>
+
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">19:20 起</span>
+          <span class="tl-title">晚餐首選｜鑄鐵鍋泡菜五花肉</span>
+        </div>
+        <p class="tl-desc">從清溪川三一橋往南經乙支路 3 街，步行約 15–25 分。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EB%AC%B4%EC%87%A0%EA%B9%80%EC%B9%98%EC%82%BC%EA%B2%B9%20%EB%AA%85%EB%8F%99%EC%A0%90" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 備選 -->
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>午餐備選</strong>
+        <span>從 MMCA 首爾館入口 出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>黃生家｜刀削麵</h4>
+          <p>從 MMCA 朝三清洞方向步行約 2–5 分，館旁。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%ED%99%A9%EC%83%9D%EA%B0%80%EC%B9%BC%EA%B5%AD%EC%88%98%20%EB%B3%B8%EC%A0%90" target="_blank">地圖</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>깡통만두｜手工餃子</h4>
+          <p>沿北村路步行約 10–15 分，靠近安國站 2 號出口。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%A1%ED%86%B5%EB%A7%8C%EB%91%90%20%EC%95%88%EA%B5%AD" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>晚餐備選</strong>
+        <span>從 清溪川三一橋 出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>順熙家｜綠豆煎餅</h4>
+          <p>沿清溪川往東到廣藏市場，步行約 15–25 分（留意 20:30 前點餐）。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EC%88%9C%ED%9D%AC%EB%84%A4%EB%B9%88%EB%8C%80%EB%96%A1%20%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank">地圖</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>新堂韓牛烤腸</h4>
+          <p>步行到乙支路 3／4 街站，搭 2 號線往新堂，從 6 號出口步行；全程約 20–30 分。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EC%8B%A0%EB%8B%B9%ED%95%9C%EC%9A%B0%EA%B3%B1%EC%B0%BD%20%EB%8B%A4%EC%82%B0%EB%A1%9C%20236" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <a class="chip web" href="https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202601200002042" target="_blank">MMCA 徐道獲展</a>
+      <a class="chip web" href="https://www.winterfestival.co.kr/en/program-festivals" target="_blank">燈節節目</a>
+    </div>
+  </section>
+
+  <!-- ==================== DAY 3 ==================== -->
+  <section class="day-section" id="day-3" style="--day-color:#4D3D66; --day-soft:#F0EDF5; --day-border:#D2C9E0;">
+    <div class="hero-card">
+      <div class="hero-kicker">SEOUL 2026 · PAGE 3 / 5</div>
+      <div class="hero-main">
+        <span class="hero-date">12/19</span>
+        <span class="hero-area">週六 · 漢南 · 清潭 · 明洞</span>
+      </div>
+      <div class="hero-title">兩間館與明洞購物</div>
+      <div class="hero-banner">Leeum 2 小時 15 分 · 清潭藝廊 1 小時</div>
+    </div>
+
+    <!-- 路線規劃總覽 -->
+    <div class="route-box">
+      <div class="route-box-header">
+        <span class="route-box-title">🧭 當日路線規劃總覽</span>
+        <span class="route-badge">漢南洞 → 跨漢江清潭 → 回明洞</span>
+      </div>
+      <div class="route-flow">
+        <a class="route-node" href="https://map.naver.com/p/search/%EB%A6%AC%EC%9B%80%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank">
+          <span class="rn-step">10:00</span>
+          <span class="rn-name">Leeum</span>
+          <span class="rn-mode">漢江鎮站</span>
+        </a>
+        <div class="route-arrow">🚕<span>30m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EC%8B%A0%EC%84%B8%EA%B3%84%EA%B0%A4%EB%9F%AC%EB%A6%AC%20%EC%B2%AD%EB%8B%B4" target="_blank">
+          <span class="rn-step">14:00</span>
+          <span class="rn-name">清潭藝廊</span>
+          <span class="rn-mode">Boon The Shop</span>
+        </a>
+        <div class="route-arrow">🚕<span>40m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EB%A1%AF%EB%8D%B0%EB%B0%B1%ED%99%94%EC%A0%90%20%EB%B3%B8%EC%A0%90" target="_blank">
+          <span class="rn-step">16:30</span>
+          <span class="rn-name">樂天百貨</span>
+          <span class="rn-mode">明洞本店</span>
+        </a>
+        <div class="route-arrow">🚶<span>12m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EB%AA%85%EB%8F%99%EC%97%AD" target="_blank">
+          <span class="rn-step">18:30</span>
+          <span class="rn-name">明洞晚餐</span>
+          <span class="rn-mode">步行回住宿</span>
+        </a>
+      </div>
+      <div class="route-legs">
+        <div class="leg-item"><span class="leg-tag">早段</span><span>忠武路搭地鐵 <strong>4 號線到三角地，轉 6 號線至漢江鎮站</strong>（含步行約 35–45 分）。</span></div>
+        <div class="leg-item"><span class="leg-tag">跨江</span><span>漢南洞午餐後搭車過漢南大橋至清潭洞（約 25–40 分）；下午 15:45–16:00 搭計程車回樂天百貨明洞本店（約 30–50 分）。</span></div>
+      </div>
+    </div>
+
+    <!-- 時間軸 -->
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">10:00–12:15</span>
+          <span class="tl-title">Leeum Museum of Art</span>
+        </div>
+        <p class="tl-desc">忠武路 4 號線到三角地，轉 6 號線至漢江鎮，含步行約 35–45 分。看 M2《Koo Jeong A: OUSSSMOS》及 M1 古美術。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EB%A6%AC%EC%9B%80%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank">Leeum 地圖</a>
+        </div>
+      </div>
+
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">12:20</span>
+          <span class="tl-title">午餐首選｜Parc Seoul</span>
+        </div>
+        <p class="tl-desc">從 Leeum 沿梨泰院路 55 街往漢南洞巷內步行約 5–10 分。週六可先訂位。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EB%B9%A0%EB%A5%B4%ED%81%AC%20%ED%95%9C%EB%82%A8%EB%B3%B8%EC%A0%90" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">14:00–15:00</span>
+          <span class="tl-title">清潭新世界藝廊</span>
+        </div>
+        <p class="tl-desc">漢南午餐後搭車約 25–40 分。Jean Jullien《LUGO》在 Boon The Shop B1，展至 1/5。現場入場，導覽另約。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%8B%A0%EC%84%B8%EA%B3%84%EA%B0%A4%EB%9F%AC%EB%A6%AC%20%EC%B2%AD%EB%8B%B4%20%EC%95%95%EA%B5%AC%EC%A0%95%EB%A1%9C60%EA%B8%B8%2021" target="_blank">清潭新世界藝廊</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">15:00 起</span>
+          <span class="tl-title">清潭休息 → 明洞</span>
+        </div>
+        <p class="tl-desc">看展後可在清潭喝杯咖啡。約 15:45–16:00 搭計程車往明洞，估 30–50 分。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%B2%AD%EB%8B%B4%EB%8F%99%20%EA%B0%95%EB%82%A8%EA%B5%AC" target="_blank">清潭洞</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">16:30–18:30</span>
+          <span class="tl-title">樂天百貨明洞本店</span>
+        </div>
+        <p class="tl-desc">週末營業至 20:30。逛完可在百貨外拍聖誕燈。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EB%A1%AF%EB%8D%B0%EB%B0%B1%ED%99%94%EC%A0%90%20%EB%B3%B8%EC%A0%90" target="_blank">樂天明洞本店</a>
+        </div>
+      </div>
+
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">18:30 起</span>
+          <span class="tl-title">晚餐首選｜咸草醬蟹</span>
+        </div>
+        <p class="tl-desc">從樂天百貨穿過明洞商圈，步行約 10–15 分。21:30 最後點餐。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%ED%95%A8%EC%B4%88%EA%B0%84%EC%9E%A5%EA%B2%8C%EC%9E%A5%20%EB%AA%85%EB%8F%99" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 備選 -->
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>午餐備選</strong>
+        <span>從 Leeum 美術館入口 出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>漢南明太魚湯</h4>
+          <p>往漢南五岔口、독서당로 方向步行約 12–18 分。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%ED%95%9C%EB%82%A8%EB%B6%81%EC%97%87%EA%B5%AD" target="_blank">地圖</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>구오 漢南｜港式點心</h4>
+          <p>往漢南洞商圈步行約 8–15 分。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EA%B5%AC%EC%98%A4%20%ED%95%9C%EB%82%A8%EC%A0%90" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>晚餐備選</strong>
+        <span>從 樂天百貨明洞本店街面出口 出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>王妃家六號店｜燒肉</h4>
+          <p>沿南大門路往明洞方向步行約 4–8 分。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EC%99%95%EB%B9%84%EC%A7%91%20%EC%9C%A1%ED%98%B8%EC%A0%90" target="_blank">地圖</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>明洞餃子本店</h4>
+          <p>穿過明洞商圈往明洞 10 街步行約 8–12 分。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EB%AA%85%EB%8F%99%EA%B5%90%EC%9E%90%20%EB%B3%B8%EC%A0%90%20%EB%AA%85%EB%8F%9910%EA%B8%B8%2029" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <a class="chip web" href="https://www.leeumhoam.org/leeum/info/visit" target="_blank">Leeum 預約</a>
+      <a class="chip web" href="https://www.shinsegaegroupnewsroom.com/shinsegae-department-store-opens-solo-exhibition-by-jean-jullien/" target="_blank">《LUGO》官方展訊</a>
+    </div>
+  </section>
+
+  <!-- ==================== DAY 4 ==================== -->
+  <section class="day-section" id="day-4" style="--day-color:#235968; --day-soft:#E9F3F5; --day-border:#BFD8DF;">
+    <div class="hero-card">
+      <div class="hero-kicker">SEOUL 2026 · PAGE 4 / 5</div>
+      <div class="hero-main">
+        <span class="hero-date">12/20</span>
+        <span class="hero-area">週日 · 汝矣島 · 南山 · 明洞</span>
+      </div>
+      <div class="hero-title">龐畢度與南山日落</div>
+      <div class="hero-banner">10:00–12:30 龐畢度雙展 · 約 17:17 日落</div>
+    </div>
+
+    <!-- 路線規劃總覽 -->
+    <div class="route-box">
+      <div class="route-box-header">
+        <span class="route-box-title">🧭 當日路線規劃總覽</span>
+        <span class="route-badge">汝矣島 63 大樓 → 南山日落 → 明洞</span>
+      </div>
+      <div class="route-flow">
+        <a class="route-node" href="https://map.naver.com/p/search/%ED%90%81%ED%94%BC%EB%91%90%EC%84%BC%ED%84%B0%20%ED%95%9C%ED%99%94" target="_blank">
+          <span class="rn-step">10:00</span>
+          <span class="rn-name">龐畢度</span>
+          <span class="rn-mode">63 大樓雙展</span>
+        </a>
+        <div class="route-arrow">🚕<span>15m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EC%9E%A5%EC%96%B4%EC%9D%B8%20%EC%97%AC%EC%9D%98%EB%8F%84%20%EC%9D%98%EC%82%AC%EB%8B%B9%EB%8C%80%EB%A1%9C%2097" target="_blank">
+          <span class="rn-step">12:50</span>
+          <span class="rn-name">汝矣島午餐</span>
+          <span class="rn-mode">鰻魚人</span>
+        </a>
+        <div class="route-arrow">🚕<span>45m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EB%82%A8%EC%82%B0%EC%BC%80%EC%9D%B4%EB%B8%94%EC%B9%B4" target="_blank">
+          <span class="rn-step">15:15</span>
+          <span class="rn-name">南山纜車</span>
+          <span class="rn-mode">17:17 日落</span>
+        </a>
+        <div class="route-arrow">🚶<span>15m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EB%AA%85%EB%8F%99%EC%97%AD" target="_blank">
+          <span class="rn-step">18:30</span>
+          <span class="rn-name">明洞晚餐</span>
+          <span class="rn-mode">下山步行</span>
+        </a>
+      </div>
+      <div class="route-legs">
+        <div class="leg-item"><span class="leg-tag">去程</span><span>乙支路 4 街搭 <strong>5 號線至汝矣渡口</strong>，轉公車 261／5633／5634 到 63 大樓（約 45–60 分）。</span></div>
+        <div class="leg-item"><span class="leg-tag">午後</span><span>14:15 從汝矣島搭計程車往南山纜車下站（約 35–60 分），目標 16:30 前上山看 17:17 日落。</span></div>
+      </div>
+    </div>
+
+    <!-- 時間軸 -->
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">09:00 左右</span>
+          <span class="tl-title">從忠武路出發</span>
+        </div>
+        <p class="tl-desc">到乙支路 4 街搭 5 號線至汝矣渡口，轉 261／5633／5634 到 63 大樓。含候車步行約 45–60 分。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%9D%84%EC%A7%80%EB%A1%9C4%EA%B0%80%EC%97%AD" target="_blank">乙支路4街站</a>
+          <a class="chip naver" href="https://map.naver.com/p/search/63%EB%B9%8C%EB%94%A9" target="_blank">63 大樓</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">10:00–12:30</span>
+          <span class="tl-title">Centre Pompidou Hanwha</span>
+        </div>
+        <p class="tl-desc">63 大樓內。夏卡爾＋ Refik Anadol 成人雙展票 ₩35,000。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%ED%90%81%ED%94%BC%EB%91%90%EC%84%BC%ED%84%B0%20%ED%95%9C%ED%99%94" target="_blank">龐畢度地圖</a>
+          <a class="chip web" href="https://www.centrepompidou-hanwha.kr/visit/tickets/list" target="_blank">雙展訂票</a>
+        </div>
+      </div>
+
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">12:50</span>
+          <span class="tl-title">午餐首選｜鰻魚人</span>
+        </div>
+        <p class="tl-desc">從 63 大樓搭計程車約 10–20 分，汝矣島站 3 號出口旁 B1。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%9E%A5%EC%96%B4%EC%9D%B8%20%EC%97%AC%EC%9D%98%EB%8F%84%20%EC%9D%98%EC%82%AC%EB%8B%B9%EB%8C%80%EB%A1%9C%2097" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">14:15</span>
+          <span class="tl-title">汝矣島 → 南山</span>
+        </div>
+        <p class="tl-desc">從午餐店搭計程車往纜車下站，約 35–60 分。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EB%82%A8%EC%82%B0%EC%BC%80%EC%9D%B4%EB%B8%94%EC%B9%B4" target="_blank">纜車下站</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">15:00–15:30</span>
+          <span class="tl-title">到纜車下站排隊</span>
+        </div>
+        <p class="tl-desc">目標 16:30 前上山，約 17:17 日落。等日落後再決定是否上付費景觀台。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/N%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank">N 首爾塔</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">17:30 左右</span>
+          <span class="tl-title">山頂 → 南山纜車下站</span>
+        </div>
+        <p class="tl-desc">看完日落走到上站，搭纜車、含排隊約 20–45 分，週末人多可能更久。遇低雲或雨雪，改在明洞室內休息。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EB%82%A8%EC%82%B0%EC%BC%80%EC%9D%B4%EB%B8%94%EC%B9%B4" target="_blank">南山纜車</a>
+        </div>
+      </div>
+
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">18:30–19:15</span>
+          <span class="tl-title">晚餐首選｜香港飯店0410（明洞炸醬麵）</span>
+        </div>
+        <p class="tl-desc">從纜車下站步行約 12–18 分。山頂到餐廳含纜車及步行抓約 35–65 分。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%ED%99%8D%EC%BD%A9%EB%B0%98%EC%A0%900410%20%EB%AA%85%EB%8F%99%EC%A0%90" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 備選 -->
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>午餐備選</strong>
+        <span>從 龐畢度韓華／63 大樓 出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>족장 汝矣島本店｜豬腳</h4>
+          <p>往國際金融路 86 號步行約 15–22 分。先確認週日中午收客。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EC%A1%B1%EB%B0%9C%EC%9D%98%EC%9E%A5%EC%9D%B8%20%EC%A1%B1%EC%9E%A5%20%EC%97%AC%EC%9D%98%EB%8F%84%EB%B3%B8%EC%A0%90" target="_blank">地圖</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>百里香｜中式午餐</h4>
+          <p>在 63 大樓內轉餐廳電梯至 57 樓，約 5–10 分。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EB%B0%B1%EB%A6%AC%ED%96%A5%2063%EB%B9%8C%EB%94%A9" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>晚餐備選</strong>
+        <span>從 南山纜車下站 出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>明洞餃子本店</h4>
+          <p>從下站往明洞 10 街下坡步行約 12–18 分。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EB%AA%85%EB%8F%99%EA%B5%90%EC%9E%90%20%EB%B3%B8%EC%A0%90%20%EB%AA%85%EB%8F%9910%EA%B8%B8%2029" target="_blank">地圖</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>咸草醬蟹</h4>
+          <p>從下站往明洞站 9 號出口方向步行約 12–18 分。週六沒吃到可補吃。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%ED%95%A8%EC%B4%88%EA%B0%84%EC%9E%A5%EA%B2%8C%EC%9E%A5%20%EB%AA%85%EB%8F%99" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <strong>❄️ 天氣與南山纜車提醒</strong>
+      12/12 預報｜氣象廳：多雲，−3～4°C。AccuWeather：下午有雨雪。<br>
+      12/19 晚、20 日早重查南山 15:00–18:00 預報及纜車營運。
+      <div class="footer-links">
+        <a class="chip web" href="https://www.kasi.re.kr/file/1795418647258_1.pdf#page=7" target="_blank">首爾日落</a>
+        <a class="chip web" href="https://www.weather.go.kr/w/repositary/xml/fct/rpt_wid_week_202612121800_109.pdf#page=1" target="_blank">氣象廳中期</a>
+        <a class="chip web" href="https://www.weather.go.kr/w/weather/forecast/short-term.do" target="_blank">短期預報</a>
+        <a class="chip web" href="https://www.cablecar.co.kr/" target="_blank">纜車營運</a>
+        <a class="chip web" href="https://www.accuweather.com/en/kr/seoul/226081/weather-forecast/226081" target="_blank">AccuWeather</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DAY 5 ==================== -->
+  <section class="day-section" id="day-5" style="--day-color:#6E4B32; --day-soft:#F4EFEA; --day-border:#DECFC2;">
+    <div class="hero-card">
+      <div class="hero-kicker">SEOUL 2026 · PAGE 5 / 5</div>
+      <div class="hero-main">
+        <span class="hero-date">12/21</span>
+        <span class="hero-area">週一 · 忠武路 · 金浦 · 松山</span>
+      </div>
+      <div class="hero-title">早粥與回程</div>
+      <div class="hero-banner">CI261 13:45 金浦國際線起飛</div>
+    </div>
+
+    <!-- 路線規劃總覽 -->
+    <div class="route-box">
+      <div class="route-box-header">
+        <span class="route-box-title">🧭 當日路線規劃總覽</span>
+        <span class="route-badge">地鐵 5 號線一車直達金浦</span>
+      </div>
+      <div class="route-flow">
+        <a class="route-node" href="https://map.naver.com/p/search/%EA%BC%AC%EB%AA%A8%EA%B9%8C%EC%82%AC%20%EB%A0%88%EC%A7%80%EB%8D%98%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%2024" target="_blank">
+          <span class="rn-step">10:00</span>
+          <span class="rn-name">忠武路退房</span>
+          <span class="rn-mode">步行 8–15 分</span>
+        </a>
+        <div class="route-arrow">🚶<span>10m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EC%9D%84%EC%A7%80%EB%A1%9C4%EA%B0%80%EC%97%AD" target="_blank">
+          <span class="rn-step">5號線</span>
+          <span class="rn-name">乙支路4街</span>
+          <span class="rn-mode">往傍花方向</span>
+        </a>
+        <div class="route-arrow">🚇<span>50m</span></div>
+        <a class="route-node" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">
+          <span class="rn-step">11:15</span>
+          <span class="rn-name">金浦國際線</span>
+          <span class="rn-mode">先報到托運</span>
+        </a>
+        <div class="route-arrow">✈<span>1h45m</span></div>
+        <a class="route-node" href="https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8C%97%E6%9D%BE%E5%B1%B1%E6%A9%9F%E5%A0%B4%20%E5%9C%8B%E9%9A%9B%E7%B7%9A" target="_blank">
+          <span class="rn-step">15:30</span>
+          <span class="rn-name">台北松山</span>
+          <span class="rn-mode">T1 入境</span>
+        </a>
+      </div>
+      <div class="route-legs">
+        <div class="leg-item"><span class="leg-tag">直達</span><span>10:00 退房步行到乙支路 4 街站，搭 <strong>5 號線往傍花直達金浦機場</strong>（免轉乘，全段約 55–75 分）。</span></div>
+        <div class="leg-item"><span class="leg-tag">報到</span><span>到金浦後先到 2 樓國際線報到、托運，再上 3–4 樓（安檢前）選午餐。</span></div>
+      </div>
+    </div>
+
+    <!-- 時間軸 -->
+    <div class="timeline">
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">08:30–09:15</span>
+          <span class="tl-title">希粥希粥／住宿咖啡館</span>
+        </div>
+        <p class="tl-desc">從住宿步行到希粥希粥約 10–15 分，吃完回房拿行李。也可向住宿確認當日早餐。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%ED%9D%AC%EC%A3%BD%ED%9D%AC%EC%A3%BD%20%EB%AA%85%EB%8F%998%EA%B0%80%EA%B8%B8%2052" target="_blank">希粥希粥</a>
+          <a class="chip naver" href="https://map.naver.com/p/search/%EA%BC%AC%EB%AA%A8%EA%B9%8C%EC%82%AC%20%EB%A0%88%EC%A7%80%EB%8D%98%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%2024" target="_blank">COMOCASA</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">10:00</span>
+          <span class="tl-title">退房 → 金浦國際線</span>
+        </div>
+        <p class="tl-desc">步行約 8–15 分到乙支路 4 街站。搭 5 號線往傍花，直達金浦機場，再按國際線指標走。全段約 55–75 分。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EC%9D%84%EC%A7%80%EB%A1%9C4%EA%B0%80%EC%97%AD" target="_blank">乙支路4街站</a>
+          <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">金浦國際線</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">11:15 左右</span>
+          <span class="tl-title">到航廈先報到</span>
+        </div>
+        <p class="tl-desc">先報到、托運，再依剩餘時間用餐。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">金浦國際線</a>
+        </div>
+      </div>
+
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">報到後</span>
+          <span class="tl-title">午餐首選｜大清 Maru</span>
+        </div>
+        <p class="tl-desc">從金浦國際線 2 樓報到區上 4 樓，約 4–8 分。安檢前。</p>
+        <div class="chip-row">
+          <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0%20%EB%8C%80%EC%B2%AD%EB%A7%88%EB%A3%A8" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <span class="tl-time">13:45 → 15:30</span>
+          <span class="tl-title">CI261 金浦 → 台北松山</span>
+        </div>
+        <p class="tl-desc">13:45 韓國時間，15:30 台灣時間。回程日期依 12/21 排定，請核對電子機票。</p>
+        <div class="chip-row">
+          <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8C%97%E6%9D%BE%E5%B1%B1%E6%A9%9F%E5%A0%B4%20%E5%9C%8B%E9%9A%9B%E7%B7%9A" target="_blank">松山機場</a>
+        </div>
+      </div>
+
+      <div class="tl-item meal">
+        <div class="tl-top">
+          <span class="tl-time">入境後</span>
+          <span class="tl-title">晚餐首選｜麥記燒臘</span>
+        </div>
+        <p class="tl-desc">從松山 T1 入境大廳步行至同層外候機室，約 3–6 分。</p>
+        <div class="chip-row">
+          <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E9%BA%A5%E8%A8%98%E7%87%92%E8%87%98%20%E6%9D%BE%E5%B1%B1%E6%A9%9F%E5%A0%B4" target="_blank">餐廳地圖</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 備選 -->
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>午餐備選</strong>
+        <span>從 金浦國際線 2 樓報到區 出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>Egg Drop｜蛋三明治</h4>
+          <p>搭電梯或手扶梯到 3 樓公共候機區，約 3–6 分。安檢前。</p>
+        </div>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EC%97%90%EA%B7%B8%EB%93%9C%EB%9E%8D%20%EA%B9%80%ED%8F%AC%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="alt-group">
+      <div class="alt-header">
+        <strong>晚餐備選</strong>
+        <span>從 松山 T1 入境大廳 出發</span>
+      </div>
+      <div class="alt-row">
+        <div class="alt-info">
+          <h4>大心｜泰式麵食</h4>
+          <p>走到 2 樓外候機室，含電梯或手扶梯約 5–10 分。</p>
+        </div>
+        <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E5%BF%83%20%E6%9D%BE%E5%B1%B1%E6%A9%9F%E5%A0%B4" target="_blank">地圖</a>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <strong>報到順序提醒</strong>
+      到金浦後先到國際線報到、托運，再依剩餘時間選午餐。
+      <div class="footer-links">
+        <a class="chip web" href="https://www.airport.co.kr/gimpo/cms/frCon/index.do?CONTENTS_NO=4&MENU_ID=1290" target="_blank">金浦交通</a>
+        <a class="chip web" href="https://www.tsa.gov.tw/food" target="_blank">松山餐飲</a>
+      </div>
+    </div>
+  </section>
+
+  <p class="legend-note">時間為估計，不含餐廳排隊 · 標示 <strong>N</strong> 連 Naver Map，標示 <strong>G</strong> 連 Google Maps</p>
+</main>
+
+<!-- 底部固定快捷列 -->
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <a class="bottom-btn" href="https://map.naver.com/p/search/%EA%BC%AC%EB%AA%A8%EA%B9%8C%EC%82%AC%20%EB%A0%88%EC%A7%80%EB%8D%98%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%2024" target="_blank">🏨 住宿導航</a>
+    <button type="button" class="bottom-btn" onclick="openModal()">📋 住宿與航班資訊</button>
+    <button type="button" class="bottom-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})">⬆️ 回到頂端</button>
+  </div>
+</div>
+
+<!-- 住宿與重要資訊彈窗 -->
+<div class="modal-backdrop" id="infoModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3>📋 住宿地址與重要代碼（點擊可複製）</h3>
+      <button type="button" class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="label">住宿名稱與確認編號</div>
+        <div class="val">COMOCASA residence（確認碼：20261028214551349）</div>
+        <button type="button" class="copy-tag" onclick="copyText('20261028214551349', this)">複製確認碼</button>
+      </div>
+      <div class="info-card">
+        <div class="label">韓文地址（計程車／Naver 用）</div>
+        <div class="val">서울 중구 충무로 24 (남산센트럴뷰스위트)</div>
+        <button type="button" class="copy-tag" onclick="copyText('서울 중구 충무로 24', this)">複製韓文地址</button>
+      </div>
+      <div class="info-card">
+        <div class="label">英文地址（入境卡填寫用）</div>
+        <div class="val">Namsan Central View Suite, 24, Chungmu-ro, Jung-gu, Seoul (04556)</div>
+        <button type="button" class="copy-tag" onclick="copyText('24, Chungmu-ro, Jung-gu, Seoul', this)">複製英文地址</button>
+      </div>
+      <div class="info-card">
+        <div class="label">住宿聯繫方式</div>
+        <div class="val">LINE：comocasa.kr ｜ 電話/WhatsApp：+82-10-6650-2512</div>
+        <button type="button" class="copy-tag" onclick="copyText('+82-10-6650-2512', this)">複製電話</button>
+      </div>
+      <div class="info-card">
+        <div class="label">航班與易遊網訂單</div>
+        <div class="val">訂單 ORD0032974828｜去程 CI162 15:30/15:40 → 19:15｜回程 12/21 CI261 13:45 → 15:30</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let showAll = false;
+
+  function selectDay(day) {
+    showAll = false;
+    document.getElementById('toggleAllBtn').classList.remove('active');
+    document.getElementById('toggleAllBtn').textContent = '展開全部 5 天';
+    document.body.setAttribute('data-day', day);
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-target') === day);
+    });
+
+    document.querySelectorAll('.day-section').forEach(sec => {
+      sec.classList.toggle('active', sec.id === 'day-' + day);
+    });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleAllDays() {
+    showAll = !showAll;
+    const btn = document.getElementById('toggleAllBtn');
+    if (showAll) {
+      document.body.setAttribute('data-day', 'all');
+      btn.classList.add('active');
+      btn.textContent = '切回單日檢視';
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.day-section').forEach(s => s.classList.add('active'));
+    } else {
+      selectDay('1');
+    }
+  }
+
+  function openModal() {
+    document.getElementById('infoModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('infoModal').classList.remove('open');
+  }
+
+  function copyText(text, el) {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = el.textContent;
+      el.textContent = '✓ 已複製';
+      setTimeout(() => { el.textContent = orig; }, 1400);
+    });
+  }
+</script>
+</body>
+</html>
