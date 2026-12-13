@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-font="lg">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
@@ -10,7 +10,7 @@
     --surface: #FFFFFF;
     --surface-soft: #F0EFEA;
     --text: #1C1E21;
-    --text-muted: #586069;
+    --text-muted: #4F5760;
     --border: #E2E0D8;
     --accent: #244054;
     --accent-soft: #EAF0F4;
@@ -19,7 +19,10 @@
     --radius: 14px;
   }
 
-  /* 每日主題色系（延續原 PDF 視覺辨識） */
+  html[data-font="md"] { font-size: 16px; }
+  html[data-font="lg"] { font-size: 18.5px; }
+  html[data-font="xl"] { font-size: 21px; }
+
   body[data-day="1"] { --accent: #223E52; --accent-soft: #E9F0F5; --accent-border: #C2D3DF; }
   body[data-day="2"] { --accent: #2E5A44; --accent-soft: #EBF3EE; --accent-border: #C2D9CC; }
   body[data-day="3"] { --accent: #4D3D66; --accent-soft: #F0EDF5; --accent-border: #D2C9E0; }
@@ -41,39 +44,37 @@
 
   body {
     margin: 0;
-    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
-    line-height: 1.55;
-    font-size: 15px;
+    padding: 0 0 calc(96px + env(safe-area-inset-bottom));
+    line-height: 1.65;
+    font-size: 1rem;
   }
 
-  /* 頂部固定導覽列 */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(246, 245, 241, 0.94);
+    background: rgba(246, 245, 241, 0.96);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px 8px;
+    padding: 10px 14px 9px;
   }
 
   .topbar-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    max-width: 680px;
+    gap: 8px;
+    max-width: 720px;
     margin: 0 auto 8px;
+    flex-wrap: wrap;
   }
 
   .brand {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
     color: var(--accent);
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
 
   .quick-tools {
@@ -86,15 +87,11 @@
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 5px 11px;
     border-radius: 999px;
     cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
   }
 
   .tool-btn.active {
@@ -103,20 +100,17 @@
     border-color: var(--accent);
   }
 
-  /* 日期切換膠囊列 */
   .day-tabs {
     display: flex;
-    gap: 6px;
+    gap: 7px;
     overflow-x: auto;
     scrollbar-width: none;
-    max-width: 680px;
+    max-width: 720px;
     margin: 0 auto;
     padding-bottom: 2px;
   }
 
-  .day-tabs::-webkit-scrollbar {
-    display: none;
-  }
+  .day-tabs::-webkit-scrollbar { display: none; }
 
   .tab-btn {
     flex: 0 0 auto;
@@ -124,37 +118,33 @@
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text-muted);
-    border-radius: 10px;
-    padding: 6px 11px;
+    border-radius: 11px;
+    padding: 7px 12px;
     cursor: pointer;
     text-align: center;
-    transition: all 0.18s ease;
   }
 
   .tab-btn .t-date {
     display: block;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.2;
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1.25;
   }
 
   .tab-btn .t-sub {
     display: block;
-    font-size: 11px;
-    opacity: 0.85;
-    margin-top: 1px;
+    font-size: 0.78rem;
+    margin-top: 2px;
   }
 
   .tab-btn.active {
     background: var(--accent);
     color: #FFFFFF;
     border-color: var(--accent);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   }
 
-  /* 主容器 */
   .container {
-    max-width: 680px;
+    max-width: 720px;
     margin: 0 auto;
     padding: 14px 14px 20px;
   }
@@ -164,13 +154,11 @@
     animation: fadeIn 0.2s ease;
   }
 
-  .day-section.active {
-    display: block;
-  }
+  .day-section.active { display: block; }
 
   body[data-day="all"] .day-section {
     display: block;
-    margin-bottom: 28px;
+    margin-bottom: 30px;
   }
 
   @keyframes fadeIn {
@@ -178,62 +166,57 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* 每日 Hero 卡片 */
   .hero-card {
     background: var(--day-color, var(--accent));
     color: #FFFFFF;
     border-radius: var(--radius);
-    padding: 18px 18px 16px;
-    margin-bottom: 12px;
-    position: relative;
-    overflow: hidden;
+    padding: 18px;
+    margin-bottom: 14px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
   }
 
   .hero-kicker {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    opacity: 0.82;
-    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    opacity: 0.85;
+    font-weight: 700;
   }
 
   .hero-main {
     display: flex;
     align-items: baseline;
     gap: 10px;
-    margin: 2px 0 4px;
+    margin: 4px 0;
     flex-wrap: wrap;
   }
 
   .hero-date {
-    font-size: 32px;
+    font-size: 2.1rem;
     font-weight: 800;
     line-height: 1.1;
-    letter-spacing: -0.02em;
   }
 
   .hero-area {
-    font-size: 14px;
-    font-weight: 600;
-    opacity: 0.92;
+    font-size: 1rem;
+    font-weight: 700;
+    opacity: 0.95;
   }
 
   .hero-title {
-    font-size: 20px;
-    font-weight: 700;
-    margin: 2px 0 10px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin: 4px 0 10px;
   }
 
   .hero-banner {
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 13px;
-    font-weight: 600;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
   }
 
-  /* 路線規劃總覽模組（核心新增） */
   .route-box {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -247,28 +230,26 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     margin-bottom: 10px;
+    flex-wrap: wrap;
   }
 
   .route-box-title {
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 0.98rem;
+    font-weight: 800;
     color: var(--day-color, var(--accent));
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
 
   .route-badge {
-    font-size: 11px;
+    font-size: 0.8rem;
     background: var(--day-soft, var(--accent-soft));
     color: var(--day-color, var(--accent));
-    padding: 2px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-weight: 600;
+    font-weight: 700;
   }
 
-  /* 視覺化站點路線圖 */
   .route-flow {
     display: flex;
     align-items: stretch;
@@ -278,41 +259,37 @@
     padding: 4px 0 8px;
   }
 
-  .route-flow::-webkit-scrollbar {
-    display: none;
-  }
+  .route-flow::-webkit-scrollbar { display: none; }
 
   .route-node {
     flex: 1 0 auto;
-    min-width: 82px;
+    min-width: 104px;
     background: var(--day-soft, var(--accent-soft));
     border: 1px solid var(--day-border, var(--accent-border));
     border-radius: 10px;
-    padding: 7px 9px;
+    padding: 8px 10px;
     text-decoration: none;
     color: var(--text);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    position: relative;
   }
 
   .route-node .rn-step {
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 0.76rem;
+    font-weight: 800;
     color: var(--day-color, var(--accent));
-    opacity: 0.85;
   }
 
   .route-node .rn-name {
-    font-size: 12.5px;
-    font-weight: 700;
+    font-size: 0.98rem;
+    font-weight: 800;
     line-height: 1.25;
     margin-top: 2px;
   }
 
   .route-node .rn-mode {
-    font-size: 10.5px;
+    font-size: 0.8rem;
     color: var(--text-muted);
     margin-top: 2px;
   }
@@ -323,25 +300,25 @@
     align-items: center;
     justify-content: center;
     color: var(--day-color, var(--accent));
-    font-size: 11px;
-    font-weight: 700;
-    padding: 0 2px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 0 3px;
     flex-shrink: 0;
   }
 
   .route-legs {
     border-top: 1px dashed var(--border);
     margin-top: 6px;
-    padding-top: 8px;
+    padding-top: 9px;
     display: grid;
-    gap: 6px;
+    gap: 7px;
   }
 
   .leg-item {
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    font-size: 12.5px;
+    font-size: 0.92rem;
     color: var(--text-muted);
   }
 
@@ -350,17 +327,16 @@
     background: var(--surface-soft);
     border: 1px solid var(--border);
     color: var(--text);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 5px;
-    margin-top: 1px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-top: 2px;
   }
 
-  /* 時間軸行程卡片 */
   .timeline {
     position: relative;
-    padding-left: 18px;
+    padding-left: 20px;
     margin-bottom: 16px;
   }
 
@@ -379,16 +355,16 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 12px 13px;
-    margin-bottom: 10px;
+    padding: 13px 14px;
+    margin-bottom: 11px;
     box-shadow: var(--shadow);
   }
 
   .tl-item::before {
     content: "";
     position: absolute;
-    left: -17px;
-    top: 16px;
+    left: -19px;
+    top: 18px;
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -403,55 +379,48 @@
   .tl-top {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
     gap: 8px;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     flex-wrap: wrap;
   }
 
   .tl-time {
-    font-size: 12.5px;
+    font-size: 0.92rem;
     font-weight: 800;
     color: var(--day-color, var(--accent));
-    white-space: nowrap;
   }
 
   .tl-title {
-    font-size: 15.5px;
-    font-weight: 700;
+    font-size: 1.12rem;
+    font-weight: 800;
     color: var(--text);
     flex: 1;
   }
 
   .tl-desc {
-    font-size: 13.5px;
-    color: #3A4047;
-    margin: 4px 0 8px;
+    font-size: 0.98rem;
+    color: #2E343B;
+    margin: 4px 0 9px;
   }
 
   .chip-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 7px;
   }
 
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 5px 10px;
+    gap: 5px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 6px 11px;
     border-radius: 8px;
     text-decoration: none;
     background: var(--day-soft, var(--accent-soft));
     color: var(--day-color, var(--accent));
     border: 1px solid var(--day-border, var(--accent-border));
-    transition: opacity 0.15s;
-  }
-
-  .chip:active {
-    opacity: 0.7;
   }
 
   .chip.naver::before {
@@ -459,12 +428,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
     background: #03C75A;
     color: #fff;
-    font-size: 10px;
+    font-size: 0.72rem;
     font-weight: 900;
   }
 
@@ -473,22 +442,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
     background: #4285F4;
     color: #fff;
-    font-size: 10px;
+    font-size: 0.72rem;
     font-weight: 800;
   }
 
   .chip.web::before {
     content: "↗";
-    font-size: 11px;
+    font-size: 0.8rem;
     font-weight: 800;
   }
 
-  /* 備選餐飲區塊 */
   .alt-group {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -500,26 +468,27 @@
 
   .alt-header {
     background: var(--day-soft, var(--accent-soft));
-    padding: 8px 13px;
+    padding: 9px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
     border-bottom: 1px solid var(--day-border, var(--accent-border));
   }
 
   .alt-header strong {
-    font-size: 13.5px;
+    font-size: 0.98rem;
     color: var(--day-color, var(--accent));
   }
 
   .alt-header span {
-    font-size: 11.5px;
+    font-size: 0.82rem;
     color: var(--text-muted);
   }
 
   .alt-row {
-    padding: 10px 13px;
+    padding: 11px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -527,62 +496,58 @@
     border-bottom: 1px solid var(--border);
   }
 
-  .alt-row:last-child {
-    border-bottom: none;
-  }
+  .alt-row:last-child { border-bottom: none; }
 
   .alt-info h4 {
-    margin: 0 0 2px;
-    font-size: 14px;
-    font-weight: 700;
+    margin: 0 0 3px;
+    font-size: 1.02rem;
+    font-weight: 800;
   }
 
   .alt-info p {
     margin: 0;
-    font-size: 12.5px;
+    font-size: 0.9rem;
     color: var(--text-muted);
   }
 
-  /* 備註與天氣警示卡 */
   .note-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-left: 4px solid var(--day-color, var(--accent));
     border-radius: 10px;
-    padding: 11px 13px;
+    padding: 12px 14px;
     margin-bottom: 12px;
-    font-size: 13px;
+    font-size: 0.95rem;
   }
 
   .note-card strong {
     display: block;
     color: var(--day-color, var(--accent));
-    margin-bottom: 3px;
-    font-size: 13.5px;
+    margin-bottom: 4px;
+    font-size: 1rem;
   }
 
   .footer-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 7px;
     margin-top: 10px;
   }
 
   .legend-note {
     text-align: center;
-    font-size: 11.5px;
+    font-size: 0.82rem;
     color: var(--text-muted);
     margin: 14px 0 6px;
   }
 
-  /* 底部快速住宿與常用資訊抽屜 */
   .bottom-bar {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 99;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
@@ -590,11 +555,10 @@
   }
 
   .bottom-inner {
-    max-width: 680px;
+    max-width: 720px;
     margin: 0 auto;
     display: flex;
-    gap: 6px;
-    justify-content: space-between;
+    gap: 7px;
   }
 
   .bottom-btn {
@@ -604,19 +568,14 @@
     background: var(--surface-soft);
     color: var(--text);
     border-radius: 10px;
-    padding: 7px 6px;
-    font-size: 12px;
-    font-weight: 700;
+    padding: 9px 6px;
+    font-size: 0.88rem;
+    font-weight: 800;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
   }
 
-  /* 資訊彈窗 */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -627,19 +586,16 @@
     justify-content: center;
   }
 
-  .modal-backdrop.open {
-    display: flex;
-  }
+  .modal-backdrop.open { display: flex; }
 
   .modal-sheet {
     background: var(--surface);
     width: 100%;
-    max-width: 680px;
+    max-width: 720px;
     border-radius: 18px 18px 0 0;
-    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
     max-height: 82vh;
     overflow-y: auto;
-    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
   }
 
   .modal-head {
@@ -651,66 +607,59 @@
     border-bottom: 1px solid var(--border);
   }
 
-  .modal-head h3 {
-    margin: 0;
-    font-size: 16px;
-  }
+  .modal-head h3 { margin: 0; font-size: 1.05rem; }
 
   .close-btn {
     appearance: none;
     border: none;
     background: var(--surface-soft);
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    font-size: 16px;
+    font-size: 1rem;
     cursor: pointer;
   }
 
-  .info-grid {
-    display: grid;
-    gap: 10px;
-    font-size: 13.5px;
-  }
+  .info-grid { display: grid; gap: 10px; font-size: 0.92rem; }
 
   .info-card {
     background: var(--surface-soft);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 11px 13px;
   }
 
   .info-card .label {
-    font-size: 11.5px;
+    font-size: 0.8rem;
     color: var(--text-muted);
     font-weight: 700;
   }
 
   .info-card .val {
     font-weight: 700;
-    margin-top: 2px;
+    margin-top: 3px;
     word-break: break-all;
   }
 
   .copy-tag {
     display: inline-block;
-    margin-top: 6px;
+    margin-top: 7px;
     background: #fff;
     border: 1px solid var(--border);
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 700;
     cursor: pointer;
   }
 </style>
 </head>
 <body data-day="1">
 
-<!-- 頂部固定導覽列 -->
 <header class="topbar">
   <div class="topbar-head">
     <div class="brand">SEOUL 2026｜12/17–12/21</div>
     <div class="quick-tools">
+      <button type="button" class="tool-btn active" id="fontBtn" onclick="cycleFont()">字體：大</button>
       <button type="button" class="tool-btn" id="toggleAllBtn" onclick="toggleAllDays()">展開全部 5 天</button>
     </div>
   </div>
@@ -752,7 +701,6 @@
       <div class="hero-banner">CI162 桃園 T1 → 仁川 T1（依機票）</div>
     </div>
 
-    <!-- 路線規劃總覽 -->
     <div class="route-box">
       <div class="route-box-header">
         <span class="route-box-title">🧭 當日路線規劃總覽</span>
@@ -789,7 +737,6 @@
       </div>
     </div>
 
-    <!-- 時間軸 -->
     <div class="timeline">
       <div class="tl-item meal">
         <div class="tl-top">
@@ -860,7 +807,6 @@
       </div>
     </div>
 
-    <!-- 備選 -->
     <div class="alt-group">
       <div class="alt-header">
         <strong>午餐備選</strong>
@@ -919,7 +865,6 @@
       <div class="hero-banner">10:00–12:00 MMCA 已預訂</div>
     </div>
 
-    <!-- 路線規劃總覽 -->
     <div class="route-box">
       <div class="route-box-header">
         <span class="route-box-title">🧭 當日路線規劃總覽</span>
@@ -956,7 +901,6 @@
       </div>
     </div>
 
-    <!-- 時間軸 -->
     <div class="timeline">
       <div class="tl-item">
         <div class="tl-top">
@@ -1038,7 +982,6 @@
       </div>
     </div>
 
-    <!-- 備選 -->
     <div class="alt-group">
       <div class="alt-header">
         <strong>午餐備選</strong>
@@ -1099,7 +1042,6 @@
       <div class="hero-banner">Leeum 2 小時 15 分 · 清潭藝廊 1 小時</div>
     </div>
 
-    <!-- 路線規劃總覽 -->
     <div class="route-box">
       <div class="route-box-header">
         <span class="route-box-title">🧭 當日路線規劃總覽</span>
@@ -1136,7 +1078,6 @@
       </div>
     </div>
 
-    <!-- 時間軸 -->
     <div class="timeline">
       <div class="tl-item">
         <div class="tl-top">
@@ -1205,7 +1146,6 @@
       </div>
     </div>
 
-    <!-- 備選 -->
     <div class="alt-group">
       <div class="alt-header">
         <strong>午餐備選</strong>
@@ -1266,7 +1206,6 @@
       <div class="hero-banner">10:00–12:30 龐畢度雙展 · 約 17:17 日落</div>
     </div>
 
-    <!-- 路線規劃總覽 -->
     <div class="route-box">
       <div class="route-box-header">
         <span class="route-box-title">🧭 當日路線規劃總覽</span>
@@ -1303,7 +1242,6 @@
       </div>
     </div>
 
-    <!-- 時間軸 -->
     <div class="timeline">
       <div class="tl-item">
         <div class="tl-top">
@@ -1385,7 +1323,6 @@
       </div>
     </div>
 
-    <!-- 備選 -->
     <div class="alt-group">
       <div class="alt-header">
         <strong>午餐備選</strong>
@@ -1454,7 +1391,6 @@
       <div class="hero-banner">CI261 13:45 金浦國際線起飛</div>
     </div>
 
-    <!-- 路線規劃總覽 -->
     <div class="route-box">
       <div class="route-box-header">
         <span class="route-box-title">🧭 當日路線規劃總覽</span>
@@ -1491,7 +1427,6 @@
       </div>
     </div>
 
-    <!-- 時間軸 -->
     <div class="timeline">
       <div class="tl-item meal">
         <div class="tl-top">
@@ -1535,7 +1470,7 @@
         </div>
         <p class="tl-desc">從金浦國際線 2 樓報到區上 4 樓，約 4–8 分。安檢前。</p>
         <div class="chip-row">
-          <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0%20%EB%8C%80%EC%B2%AD%EB%A7%88%EB%A3%A8" target="_blank">餐廳地圖</a>
+          <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0%20%EB%8C%80%EC%B2%AD%EB%A7%88%EB%A3%A8" target="_blank">餐廳地圖</a>
         </div>
       </div>
 
@@ -1562,7 +1497,6 @@
       </div>
     </div>
 
-    <!-- 備選 -->
     <div class="alt-group">
       <div class="alt-header">
         <strong>午餐備選</strong>
@@ -1573,7 +1507,7 @@
           <h4>Egg Drop｜蛋三明治</h4>
           <p>搭電梯或手扶梯到 3 樓公共候機區，約 3–6 分。安檢前。</p>
         </div>
-        <a class="chip naver" href="https://map.naver.com/p/search/%EC%97%90%EA%B7%B8%EB%93%9C%EB%9E%8D%20%EA%B9%80%ED%8F%AC%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">地圖</a>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EC%97%90%EA%B7%B8%EB%93%9C%EB%9E%8D%20%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">地圖</a>
       </div>
     </div>
 
@@ -1604,7 +1538,6 @@
   <p class="legend-note">時間為估計，不含餐廳排隊 · 標示 <strong>N</strong> 連 Naver Map，標示 <strong>G</strong> 連 Google Maps</p>
 </main>
 
-<!-- 底部固定快捷列 -->
 <div class="bottom-bar">
   <div class="bottom-inner">
     <a class="bottom-btn" href="https://map.naver.com/p/search/%EA%BC%AC%EB%AA%A8%EA%B9%8C%EC%82%AC%20%EB%A0%88%EC%A7%80%EB%8D%98%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%2024" target="_blank">🏨 住宿導航</a>
@@ -1613,7 +1546,6 @@
   </div>
 </div>
 
-<!-- 住宿與重要資訊彈窗 -->
 <div class="modal-backdrop" id="infoModal" onclick="if(event.target===this) closeModal()">
   <div class="modal-sheet">
     <div class="modal-head">
@@ -1651,6 +1583,18 @@
 
 <script>
   let showAll = false;
+  const fontOrder = ['md', 'lg', 'xl'];
+  const fontLabels = { md: '字體：中', lg: '字體：大', xl: '字體：特大' };
+  let curFont = 'lg';
+
+  function cycleFont() {
+    const idx = (fontOrder.indexOf(curFont) + 1) % fontOrder.length;
+    curFont = fontOrder[idx];
+    document.documentElement.setAttribute('data-font', curFont);
+    const btn = document.getElementById('fontBtn');
+    btn.textContent = fontLabels[curFont];
+    btn.classList.toggle('active', curFont !== 'md');
+  }
 
   function selectDay(day) {
     showAll = false;
