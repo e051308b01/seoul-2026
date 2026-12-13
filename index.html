@@ -51,7 +51,6 @@
     overflow-x: hidden;
   }
 
-  /* 頂部進度條 */
   .scroll-progress {
     position: fixed;
     top: 0;
@@ -63,7 +62,7 @@
     transition: width 0.1s linear;
   }
 
-  /* 頂部導覽 */
+  /* 手機滑動時自動隱藏的上方導覽欄位 */
   .topbar {
     position: sticky;
     top: 0;
@@ -73,6 +72,14 @@
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
     padding: 10px 14px 9px;
+    transform: translateY(0);
+    transition: transform 0.28s var(--ease-spring), opacity 0.24s ease;
+  }
+
+  .topbar.topbar-hidden {
+    transform: translateY(-108%);
+    opacity: 0.95;
+    pointer-events: none;
   }
 
   .topbar-head {
@@ -163,7 +170,7 @@
     padding: 14px 14px 20px;
   }
 
-  /* ==================== 右下角懸浮可拖曳導遊角色與疊加對話框 ==================== */
+  /* 右下角懸浮可拖曳導遊角色與疊加對話框 */
   .floating-companion {
     position: fixed;
     right: 14px;
@@ -179,20 +186,10 @@
     max-width: calc(100vw - 24px);
   }
 
-  .floating-companion.align-left {
-    align-items: flex-start;
-  }
+  .floating-companion.align-left { align-items: flex-start; }
+  .floating-companion.dragging { transition: none !important; cursor: grabbing; }
+  .floating-companion.snapping { transition: left 0.36s var(--ease-spring), top 0.36s var(--ease-spring); }
 
-  .floating-companion.dragging {
-    transition: none !important;
-    cursor: grabbing;
-  }
-
-  .floating-companion.snapping {
-    transition: left 0.36s var(--ease-spring), top 0.36s var(--ease-spring);
-  }
-
-  /* 疊加對話氣泡卡片（可收合、不擋住底下操作） */
   .overlay-bubble {
     width: min(330px, calc(100vw - 28px));
     background: rgba(255, 255, 255, 0.97);
@@ -207,9 +204,7 @@
     position: relative;
   }
 
-  .floating-companion.align-left .overlay-bubble {
-    transform-origin: bottom left;
-  }
+  .floating-companion.align-left .overlay-bubble { transform-origin: bottom left; }
 
   .overlay-bubble.minimized {
     opacity: 0;
@@ -320,7 +315,6 @@
     font-weight: 600;
   }
 
-  /* 懸浮角色圓形徽章（預設右下角，可任意拖曳移動） */
   .avatar-dock {
     width: 78px;
     height: 82px;
@@ -355,16 +349,13 @@
     animation: pulseBadge 1.8s infinite;
   }
 
-  .overlay-bubble.minimized + .avatar-dock .unread-dot {
-    display: block;
-  }
+  .overlay-bubble.minimized + .avatar-dock .unread-dot { display: block; }
 
   @keyframes pulseBadge {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.12); }
   }
 
-  /* 角色呼吸與走路晃動動畫 */
   .char-svg {
     width: 100%;
     height: 100%;
@@ -373,9 +364,7 @@
     transform-origin: bottom center;
   }
 
-  .avatar-dock.talking .char-svg {
-    animation: charBounce 0.48s var(--ease-spring) 2;
-  }
+  .avatar-dock.talking .char-svg { animation: charBounce 0.48s var(--ease-spring) 2; }
 
   @keyframes charIdle {
     0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -417,7 +406,6 @@
     to { transform: scaleY(1.45); }
   }
 
-  /* 頁面切換 */
   .day-section { display: none; }
   .day-section.active { display: block; animation: dayEnter 0.42s var(--ease-spring) both; }
   body[data-day="all"] .day-section { display: block; margin-bottom: 32px; animation: dayEnter 0.42s var(--ease-spring) both; }
@@ -427,7 +415,6 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  /* Hero 卡片 */
   .hero-card {
     background: linear-gradient(135deg, var(--day-color, var(--accent)) 0%, color-mix(in srgb, var(--day-color, var(--accent)) 76%, #0D1B2A) 100%);
     color: #FFFFFF;
@@ -453,7 +440,6 @@
     font-weight: 700;
   }
 
-  /* 路線規劃總覽卡片 */
   .route-box {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -542,7 +528,6 @@
     margin-top: 2px;
   }
 
-  /* 登機證＆住宿電子憑證卡 */
   .wallet-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -578,11 +563,9 @@
   .wallet-cell span { display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; }
   .wallet-cell strong { display: block; font-size: 0.92rem; margin-top: 1px; }
 
-  /* 進場動畫 */
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.45s var(--ease-spring), transform 0.45s var(--ease-spring); }
   .reveal.in-view { opacity: 1; transform: translateY(0); }
 
-  /* 時間軸行程卡片 */
   .timeline { position: relative; padding-left: 20px; margin-bottom: 16px; }
   .timeline::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--day-border, var(--accent-border)); }
 
@@ -641,7 +624,6 @@
   .chip.web::before { content: "↗"; font-size: 0.8rem; font-weight: 800; }
   .chip.tip::before { content: "💬"; font-size: 0.8rem; }
 
-  /* 備選餐飲 */
   .alt-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow); }
   .alt-header { background: var(--day-soft, var(--accent-soft)); padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--day-border, var(--accent-border)); }
   .alt-header strong { font-size: 0.98rem; color: var(--day-color, var(--accent)); }
@@ -656,7 +638,6 @@
   .footer-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .legend-note { text-align: center; font-size: 0.82rem; color: var(--text-muted); margin: 14px 0 6px; }
 
-  /* 底部快捷列 */
   .bottom-bar {
     position: fixed;
     left: 0; right: 0; bottom: 0;
@@ -684,7 +665,6 @@
   }
   .bottom-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-  /* 憑證抽屜彈窗 */
   .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(15, 20, 26, 0.55); align-items: flex-end; justify-content: center; }
   .modal-backdrop.open { display: flex; }
   .modal-sheet {
@@ -735,7 +715,7 @@
 
 <div class="scroll-progress" id="scrollProgress"></div>
 
-<header class="topbar">
+<header class="topbar" id="topbar">
   <div class="topbar-head">
     <div class="brand">🧣 SEOUL 2026｜12/17–12/21</div>
     <div class="quick-tools">
@@ -1631,7 +1611,7 @@
         </div>
         <p class="tl-desc">從金浦國際線 2 樓報到區上 4 樓，約 4–8 分。安檢前。</p>
         <div class="chip-row">
-          <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0%20%EB%8C%80%EC%B2%AD%EB%A7%88%EB%A3%A8" target="_blank">餐廳地圖</a>
+          <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0%20%EB%8C%80%EC%B2%AD%EB%A7%88%EB%A3%A8" target="_blank">餐廳地圖</a>
           <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
@@ -1671,7 +1651,7 @@
           <h4>Egg Drop｜蛋三明治</h4>
           <p>搭電梯或手扶梯到 3 樓公共候機區，約 3–6 分。安檢前。</p>
         </div>
-        <a class="chip naver" href="https://map.naver.com/p/search/%EC%97%90%EA%B7%B8%EB%93%9C%EB%9E%8D%20%EA%B9%80%ED%8F%AC%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">地圖</a>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EC%97%90%EA%B7%B8%EB%93%9C%EB%9E%8D%20%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">地圖</a>
       </div>
     </div>
 
@@ -1699,12 +1679,11 @@
     </div>
   </section>
 
-  <p class="legend-note">右下角小宇可任意拖曳移動 · 點「💬 導遊解說」即刻疊加提醒 · <strong>N</strong> Naver Map / <strong>G</strong> Google Maps</p>
+  <p class="legend-note">滑動時上方欄位自動隱藏 · 右下角小宇可任意拖曳移動 · <strong>N</strong> Naver Map / <strong>G</strong> Google Maps</p>
 </main>
 
-<!-- ==================== 右下角常駐懸浮＋可任意拖曳導遊角色與疊加氣泡 ==================== -->
+<!-- 右下角常駐懸浮＋可任意拖曳導遊角色與疊加氣泡 -->
 <div class="floating-companion" id="floatingCompanion">
-  <!-- 疊加對話氣泡 -->
   <div class="overlay-bubble" id="overlayBubble">
     <div class="ob-header">
       <div class="ob-title-wrap">
@@ -1723,7 +1702,6 @@
     </div>
   </div>
 
-  <!-- 可拖曳角色本體 -->
   <div class="avatar-dock talking" id="avatarDock" title="點我展開/切換提醒，按住可任意移動位置">
     <span class="unread-dot">💬</span>
     <svg class="char-svg" viewBox="0 0 88 94" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1762,7 +1740,7 @@
   <div class="bottom-inner">
     <a class="bottom-btn" href="https://map.naver.com/p/search/%EA%BC%AC%EB%AA%A8%EA%B9%8C%EC%82%AC%20%EB%A0%88%EC%A7%80%EB%8D%98%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%2024" target="_blank">🏨 住宿導航</a>
     <button type="button" class="bottom-btn primary" onclick="openModal()">🎫 機票與住宿憑證</button>
-    <button type="button" class="bottom-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})">⬆️ 頂端</button>
+    <button type="button" class="bottom-btn" onclick="scrollToTop()">⬆️ 頂端</button>
   </div>
 </div>
 
@@ -1843,7 +1821,6 @@
   const fontLabels = { md: '字體：中', lg: '字體：大', xl: '字體：特大' };
   let curFont = 'lg';
 
-  /* 每日隨行角色專屬台詞庫 */
   const guideScripts = {
     '1': {
       mood: '● 抵達首爾',
@@ -1895,11 +1872,9 @@
 
   let typeTimer;
   function animateSpeech(text) {
-    const bubble = document.getElementById('overlayBubble');
     const speechEl = document.getElementById('speechText');
     const dock = document.getElementById('avatarDock');
 
-    /* 說話時自動展開疊加對話框，不捲動頁面 */
     toggleBubble(true);
 
     dock.classList.remove('talking');
@@ -1931,12 +1906,17 @@
     card.classList.add('active-stop');
     const msg = card.getAttribute('data-guide');
     if (msg) {
-      /* 直接在目前角色所在位置疊加氣泡解說，完全不跳轉頁面 */
       animateSpeech(msg);
     }
   }
 
-  /* ==================== 自由拖曳與邊緣吸附邏輯（支援手機觸控與滑鼠） ==================== */
+  function scrollToTop() {
+    document.getElementById('topbar').classList.remove('topbar-hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    lastScrollY = 0;
+  }
+
+  /* 自由拖曳與邊緣吸附邏輯 */
   (function initDraggableCompanion() {
     const comp = document.getElementById('floatingCompanion');
     const dock = document.getElementById('avatarDock');
@@ -1952,7 +1932,7 @@
       const maxTop = window.innerHeight - rect.height - 62;
       return {
         left: Math.max(pad, Math.min(left, maxLeft)),
-        top: Math.max(58, Math.min(top, maxTop))
+        top: Math.max(16, Math.min(top, maxTop))
       };
     }
 
@@ -2008,7 +1988,6 @@
       try { dock.releasePointerCapture(e.pointerId); } catch (_) {}
 
       if (!hasMoved) {
-        /* 單純點擊角色：若對話框收合則展開，若已展開則切換下一句提醒 */
         if (!bubbleOpen) {
           toggleBubble(true);
         } else {
@@ -2017,7 +1996,6 @@
         return;
       }
 
-      /* 放開後平滑吸附至左或右螢幕邊緣，避免卡在正中央擋住文字 */
       const rect = comp.getBoundingClientRect();
       const pad = 12;
       const snapLeft = (rect.left + rect.width / 2 < window.innerWidth / 2)
@@ -2036,7 +2014,6 @@
     dock.addEventListener('pointerup', onPointerUp);
     dock.addEventListener('pointercancel', onPointerUp);
 
-    /* 視窗旋轉或尺寸改變時確保不超出畫面 */
     window.addEventListener('resize', () => {
       if (comp.style.left) {
         const pos = clampPosition(parseFloat(comp.style.left), parseFloat(comp.style.top));
@@ -2047,7 +2024,6 @@
     });
   })();
 
-  /* 進場捲動動畫觀察器 */
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry, i) => {
       if (entry.isIntersecting) {
@@ -2064,12 +2040,36 @@
     });
   }
 
-  /* 頂部進度條 */
-  window.addEventListener('scroll', () => {
+  /* 頂部進度條與滑動自動隱藏上方導覽欄位 */
+  const topbarEl = document.getElementById('topbar');
+  let lastScrollY = window.scrollY || window.pageYOffset || 0;
+  let scrollTicking = false;
+
+  function updateScrollUI() {
     const doc = document.documentElement;
+    const curY = window.scrollY || window.pageYOffset || 0;
     const max = doc.scrollHeight - doc.clientHeight;
-    const pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
+    const pct = max > 0 ? (curY / max) * 100 : 0;
     document.getElementById('scrollProgress').style.width = pct + '%';
+
+    const deltaY = curY - lastScrollY;
+    if (curY <= 24) {
+      topbarEl.classList.remove('topbar-hidden');
+    } else if (deltaY > 8 && curY > 85) {
+      topbarEl.classList.add('topbar-hidden');
+    } else if (deltaY < -8) {
+      topbarEl.classList.remove('topbar-hidden');
+    }
+
+    lastScrollY = Math.max(0, curY);
+    scrollTicking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      window.requestAnimationFrame(updateScrollUI);
+      scrollTicking = true;
+    }
   }, { passive: true });
 
   function cycleFont() {
@@ -2102,7 +2102,9 @@
     document.getElementById('charMood').textContent = d.mood;
     animateSpeech(d.lines[0]);
 
+    topbarEl.classList.remove('topbar-hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    lastScrollY = 0;
     triggerReveals();
   }
 
@@ -2116,7 +2118,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.day-section').forEach(s => s.classList.add('active'));
       document.getElementById('charMood').textContent = '● 5 天全景';
-      animateSpeech('已展開全部 5 天行程！點任何一站的「💬 導遊解說」，氣泡會直接疊加在目前畫面解說，不跳頁！');
+      animateSpeech('已展開全部 5 天行程！滑動時上方欄位會自動隱藏，點任何一站的「💬 導遊解說」就能原地疊加提醒！');
       triggerReveals();
     } else {
       selectDay('1');
