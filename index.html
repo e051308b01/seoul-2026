@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-<title>SEOUL 2026｜12/17–12/21 首爾手機行程與電子憑證</title>
+<title>SEOUL 2026｜小宇導遊陪你逛首爾 · 12/17–12/21</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -45,7 +45,7 @@
 
   body {
     margin: 0;
-    padding: 0 0 calc(102px + env(safe-area-inset-bottom));
+    padding: 0 0 calc(118px + env(safe-area-inset-bottom));
     line-height: 1.65;
     font-size: 1rem;
     overflow-x: hidden;
@@ -68,12 +68,11 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(244, 243, 238, 0.92);
+    background: rgba(244, 243, 238, 0.94);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
     padding: 10px 14px 9px;
-    transition: background 0.3s ease;
   }
 
   .topbar-head {
@@ -94,19 +93,6 @@
     display: flex;
     align-items: center;
     gap: 6px;
-  }
-
-  .pulse-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    animation: pulseGlow 2.2s infinite;
-  }
-
-  @keyframes pulseGlow {
-    0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(34, 62, 82, 0.45); }
-    50% { transform: scale(1.18); opacity: 0.85; box-shadow: 0 0 0 6px rgba(34, 62, 82, 0); }
   }
 
   .quick-tools {
@@ -160,20 +146,8 @@
     transition: all 0.24s var(--ease-spring);
   }
 
-  .tab-btn:active { transform: scale(0.95); }
-
-  .tab-btn .t-date {
-    display: block;
-    font-size: 0.94rem;
-    font-weight: 800;
-    line-height: 1.25;
-  }
-
-  .tab-btn .t-sub {
-    display: block;
-    font-size: 0.76rem;
-    margin-top: 2px;
-  }
+  .tab-btn .t-date { display: block; font-size: 0.94rem; font-weight: 800; line-height: 1.25; }
+  .tab-btn .t-sub { display: block; font-size: 0.76rem; margin-top: 2px; }
 
   .tab-btn.active {
     background: var(--accent);
@@ -189,102 +163,227 @@
     padding: 14px 14px 20px;
   }
 
-  .day-section {
-    display: none;
+  /* ==================== 人物陪伴導遊橫幅（每日頂部角色互動） ==================== */
+  .companion-stage {
+    background: var(--surface);
+    border: 1.5px solid var(--accent-border);
+    border-radius: 18px;
+    padding: 14px 15px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(20, 30, 42, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
   }
 
-  .day-section.active {
-    display: block;
-    animation: dayEnter 0.42s var(--ease-spring) both;
+  .companion-stage::after {
+    content: "";
+    position: absolute;
+    right: -25px;
+    top: -25px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    opacity: 0.7;
+    pointer-events: none;
   }
 
-  body[data-day="all"] .day-section {
-    display: block;
-    margin-bottom: 32px;
-    animation: dayEnter 0.42s var(--ease-spring) both;
+  .avatar-wrap {
+    flex-shrink: 0;
+    width: 82px;
+    height: 88px;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
   }
+
+  /* 角色呼吸與走路晃動動畫 */
+  .char-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: charIdle 3.2s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  .avatar-wrap.talking .char-svg {
+    animation: charBounce 0.48s var(--ease-spring) 2;
+  }
+
+  @keyframes charIdle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(1.5deg); }
+  }
+
+  @keyframes charBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-10px) scale(1.06, 0.96); }
+    70% { transform: translateY(2px) scale(0.97, 1.03); }
+  }
+
+  /* 眨眼動畫 */
+  .eye-lid {
+    transform-origin: center;
+    animation: blinkEye 4.6s infinite;
+  }
+  @keyframes blinkEye {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+
+  /* 揮手動畫 */
+  .wave-arm {
+    transform-origin: 64px 54px;
+    animation: waveHand 2.4s ease-in-out infinite;
+  }
+  @keyframes waveHand {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-18deg); }
+    50% { transform: rotate(8deg); }
+    75% { transform: rotate(-14deg); }
+  }
+
+  /* 圍巾飄動 */
+  .scarf-tail {
+    transform-origin: 48px 46px;
+    animation: scarfWind 2.8s ease-in-out infinite;
+  }
+  @keyframes scarfWind {
+    0%, 100% { transform: rotate(0deg) skewX(0deg); }
+    50% { transform: rotate(6deg) skewX(-5deg); }
+  }
+
+  /* 說話嘴巴開合 */
+  .avatar-wrap.talking .char-mouth {
+    animation: mouthTalk 0.22s ease-in-out infinite alternate;
+    transform-origin: 42px 35px;
+  }
+  @keyframes mouthTalk {
+    from { transform: scaleY(0.6); }
+    to { transform: scaleY(1.45); }
+  }
+
+  .speech-area {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .char-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }
+
+  .char-name {
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .char-mood {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .speech-bubble {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 13px;
+    padding: 9px 12px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    position: relative;
+  }
+
+  .speech-bubble::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 16px;
+    width: 12px;
+    height: 12px;
+    background: var(--accent-soft);
+    border-left: 1px solid var(--accent-border);
+    border-bottom: 1px solid var(--accent-border);
+    transform: rotate(45deg);
+  }
+
+  .speech-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 7px;
+    flex-wrap: wrap;
+  }
+
+  .mini-prompt {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .mini-prompt:active {
+    transform: scale(0.94);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* 頁面切換 */
+  .day-section { display: none; }
+  .day-section.active { display: block; animation: dayEnter 0.42s var(--ease-spring) both; }
+  body[data-day="all"] .day-section { display: block; margin-bottom: 32px; animation: dayEnter 0.42s var(--ease-spring) both; }
 
   @keyframes dayEnter {
     from { opacity: 0; transform: translateY(14px) scale(0.985); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  /* 動態 Hero 卡片 */
+  /* Hero 卡片 */
   .hero-card {
     background: linear-gradient(135deg, var(--day-color, var(--accent)) 0%, color-mix(in srgb, var(--day-color, var(--accent)) 76%, #0D1B2A) 100%);
     color: #FFFFFF;
     border-radius: var(--radius);
-    padding: 20px 18px 18px;
+    padding: 18px;
     margin-bottom: 14px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 10px 26px rgba(15, 25, 35, 0.16);
+    box-shadow: 0 10px 26px rgba(15, 25, 35, 0.15);
   }
 
-  /* 背景光暈與浮動幾何裝飾 */
-  .hero-orb {
-    position: absolute;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%);
-    pointer-events: none;
-    animation: floatOrb 7s ease-in-out infinite;
-  }
-  .hero-orb.one { width: 170px; height: 170px; right: -35px; top: -45px; }
-  .hero-orb.two { width: 120px; height: 120px; right: 65px; bottom: -45px; animation-delay: -3.5s; }
-
-  @keyframes floatOrb {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(-10px, 8px) scale(1.08); }
-  }
-
-  .hero-kicker {
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-    opacity: 0.85;
-    font-weight: 700;
-    position: relative;
-  }
-
-  .hero-main {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    margin: 4px 0;
-    flex-wrap: wrap;
-    position: relative;
-  }
-
-  .hero-date {
-    font-size: 2.2rem;
-    font-weight: 800;
-    line-height: 1.1;
-  }
-
-  .hero-area {
-    font-size: 1rem;
-    font-weight: 700;
-    opacity: 0.95;
-  }
-
-  .hero-title {
-    font-size: 1.38rem;
-    font-weight: 800;
-    margin: 4px 0 12px;
-    position: relative;
-  }
-
+  .hero-kicker { font-size: 0.78rem; letter-spacing: 0.1em; opacity: 0.85; font-weight: 700; }
+  .hero-main { display: flex; align-items: baseline; gap: 10px; margin: 4px 0; flex-wrap: wrap; }
+  .hero-date { font-size: 2.15rem; font-weight: 800; line-height: 1.1; }
+  .hero-area { font-size: 1rem; font-weight: 700; opacity: 0.95; }
+  .hero-title { font-size: 1.35rem; font-weight: 800; margin: 4px 0 10px; }
   .hero-banner {
     background: rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(6px);
     border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 10px;
     padding: 8px 12px;
     font-size: 0.94rem;
     font-weight: 700;
-    position: relative;
   }
 
-  /* 路線規劃總覽卡片 */
+  /* 路線規劃總覽卡片（含走路小人進度軌跡） */
   .route-box {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -303,12 +402,7 @@
     flex-wrap: wrap;
   }
 
-  .route-box-title {
-    font-size: 0.98rem;
-    font-weight: 800;
-    color: var(--day-color, var(--accent));
-  }
-
+  .route-box-title { font-size: 0.98rem; font-weight: 800; color: var(--day-color, var(--accent)); }
   .route-badge {
     font-size: 0.78rem;
     background: var(--day-soft, var(--accent-soft));
@@ -326,7 +420,6 @@
     scrollbar-width: none;
     padding: 4px 0 8px;
   }
-
   .route-flow::-webkit-scrollbar { display: none; }
 
   .route-node {
@@ -341,29 +434,12 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    transition: transform 0.2s var(--ease-spring), box-shadow 0.2s;
+    transition: transform 0.2s var(--ease-spring);
   }
-
   .route-node:active { transform: scale(0.95); }
-
-  .route-node .rn-step {
-    font-size: 0.76rem;
-    font-weight: 800;
-    color: var(--day-color, var(--accent));
-  }
-
-  .route-node .rn-name {
-    font-size: 0.98rem;
-    font-weight: 800;
-    line-height: 1.25;
-    margin-top: 2px;
-  }
-
-  .route-node .rn-mode {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
+  .route-node .rn-step { font-size: 0.76rem; font-weight: 800; color: var(--day-color, var(--accent)); }
+  .route-node .rn-name { font-size: 0.98rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+  .route-node .rn-mode { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
 
   .route-arrow {
     display: flex;
@@ -377,28 +453,13 @@
     flex-shrink: 0;
     animation: nudgeRight 1.8s ease-in-out infinite;
   }
-
   @keyframes nudgeRight {
     0%, 100% { transform: translateX(0); }
     50% { transform: translateX(3px); }
   }
 
-  .route-legs {
-    border-top: 1px dashed var(--border);
-    margin-top: 6px;
-    padding-top: 9px;
-    display: grid;
-    gap: 7px;
-  }
-
-  .leg-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    font-size: 0.92rem;
-    color: var(--text-muted);
-  }
-
+  .route-legs { border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 9px; display: grid; gap: 7px; }
+  .leg-item { display: flex; align-items: flex-start; gap: 8px; font-size: 0.92rem; color: var(--text-muted); }
   .leg-tag {
     flex-shrink: 0;
     background: var(--surface-soft);
@@ -411,7 +472,7 @@
     margin-top: 2px;
   }
 
-  /* 登機證＆住宿電子憑證卡（從 Gmail 匯入） */
+  /* 登機證＆住宿電子憑證卡 */
   .wallet-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -422,32 +483,15 @@
     position: relative;
     overflow: hidden;
   }
-
   .wallet-card::before {
     content: "";
     position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
+    left: 0; top: 0; bottom: 0;
     width: 5px;
     background: var(--day-color, var(--accent));
   }
-
-  .wallet-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-  }
-
-  .wallet-title {
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: var(--day-color, var(--accent));
-  }
-
+  .wallet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .wallet-title { font-size: 0.95rem; font-weight: 800; color: var(--day-color, var(--accent)); }
   .wallet-code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.84rem;
@@ -459,61 +503,18 @@
     border: 1px solid var(--day-border, var(--accent-border));
     cursor: pointer;
   }
+  .wallet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 0.88rem; }
+  .wallet-cell { background: var(--surface-soft); padding: 8px 10px; border-radius: 9px; }
+  .wallet-cell span { display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; }
+  .wallet-cell strong { display: block; font-size: 0.92rem; margin-top: 1px; }
 
-  .wallet-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    font-size: 0.88rem;
-  }
+  /* 進場動畫 */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.45s var(--ease-spring), transform 0.45s var(--ease-spring); }
+  .reveal.in-view { opacity: 1; transform: translateY(0); }
 
-  .wallet-cell {
-    background: var(--surface-soft);
-    padding: 8px 10px;
-    border-radius: 9px;
-  }
-
-  .wallet-cell span {
-    display: block;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    font-weight: 700;
-  }
-
-  .wallet-cell strong {
-    display: block;
-    font-size: 0.92rem;
-    margin-top: 1px;
-  }
-
-  /* 進場動畫卡片（Scroll Reveal） */
-  .reveal {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 0.45s var(--ease-spring), transform 0.45s var(--ease-spring);
-  }
-
-  .reveal.in-view {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* 時間軸行程卡片 */
-  .timeline {
-    position: relative;
-    padding-left: 20px;
-    margin-bottom: 16px;
-  }
-
-  .timeline::before {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    background: var(--day-border, var(--accent-border));
-  }
+  /* 時間軸行程卡片（點擊任何一張卡片，導遊會即時解說該站重點！） */
+  .timeline { position: relative; padding-left: 20px; margin-bottom: 16px; }
+  .timeline::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--day-border, var(--accent-border)); }
 
   .tl-item {
     position: relative;
@@ -523,13 +524,12 @@
     padding: 13px 14px;
     margin-bottom: 11px;
     box-shadow: var(--shadow);
-    transition: transform 0.2s var(--ease-spring), box-shadow 0.2s;
+    transition: transform 0.2s var(--ease-spring), border-color 0.2s;
   }
-
-  .tl-item:active {
-    transform: scale(0.99);
+  .tl-item.active-stop {
+    border-color: var(--day-color, var(--accent));
+    box-shadow: 0 6px 20px rgba(34, 62, 82, 0.14);
   }
-
   .tl-item::before {
     content: "";
     position: absolute;
@@ -542,44 +542,14 @@
     border: 2px solid var(--bg);
     box-shadow: 0 0 0 3px var(--day-soft, var(--accent-soft));
   }
+  .tl-item.meal { background: linear-gradient(to right, var(--day-soft, var(--accent-soft)), #FFFFFF 45%); }
 
-  .tl-item.meal {
-    background: linear-gradient(to right, var(--day-soft, var(--accent-soft)), #FFFFFF 45%);
-  }
+  .tl-top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+  .tl-time { font-size: 0.92rem; font-weight: 800; color: var(--day-color, var(--accent)); }
+  .tl-title { font-size: 1.12rem; font-weight: 800; color: var(--text); flex: 1; }
+  .tl-desc { font-size: 0.98rem; color: #2E343B; margin: 4px 0 9px; }
 
-  .tl-top {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 5px;
-    flex-wrap: wrap;
-  }
-
-  .tl-time {
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: var(--day-color, var(--accent));
-  }
-
-  .tl-title {
-    font-size: 1.12rem;
-    font-weight: 800;
-    color: var(--text);
-    flex: 1;
-  }
-
-  .tl-desc {
-    font-size: 0.98rem;
-    color: #2E343B;
-    margin: 4px 0 9px;
-  }
-
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
   .chip {
     display: inline-flex;
     align-items: center;
@@ -592,138 +562,83 @@
     background: var(--day-soft, var(--accent-soft));
     color: var(--day-color, var(--accent));
     border: 1px solid var(--day-border, var(--accent-border));
-    transition: transform 0.16s var(--ease-spring), opacity 0.16s;
+    cursor: pointer;
+    transition: transform 0.16s var(--ease-spring);
   }
+  .chip:active { transform: scale(0.94); }
+  .chip.naver::before { content: "N"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; background: #03C75A; color: #fff; font-size: 0.72rem; font-weight: 900; }
+  .chip.google::before { content: "G"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; background: #4285F4; color: #fff; font-size: 0.72rem; font-weight: 800; }
+  .chip.web::before { content: "↗"; font-size: 0.8rem; font-weight: 800; }
+  .chip.tip::before { content: "💬"; font-size: 0.8rem; }
 
-  .chip:active {
-    transform: scale(0.94);
-    opacity: 0.8;
-  }
-
-  .chip.naver::before {
-    content: "N";
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    background: #03C75A;
-    color: #fff;
-    font-size: 0.72rem;
-    font-weight: 900;
-  }
-
-  .chip.google::before {
-    content: "G";
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    background: #4285F4;
-    color: #fff;
-    font-size: 0.72rem;
-    font-weight: 800;
-  }
-
-  .chip.web::before {
-    content: "↗";
-    font-size: 0.8rem;
-    font-weight: 800;
-  }
-
-  .alt-group {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    margin-bottom: 12px;
-    box-shadow: var(--shadow);
-  }
-
-  .alt-header {
-    background: var(--day-soft, var(--accent-soft));
-    padding: 9px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--day-border, var(--accent-border));
-  }
-
-  .alt-header strong {
-    font-size: 0.98rem;
-    color: var(--day-color, var(--accent));
-  }
-
-  .alt-header span {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-  }
-
-  .alt-row {
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    border-bottom: 1px solid var(--border);
-  }
-
+  /* 備選餐飲 */
+  .alt-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .alt-header { background: var(--day-soft, var(--accent-soft)); padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--day-border, var(--accent-border)); }
+  .alt-header strong { font-size: 0.98rem; color: var(--day-color, var(--accent)); }
+  .alt-header span { font-size: 0.82rem; color: var(--text-muted); }
+  .alt-row { padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border); }
   .alt-row:last-child { border-bottom: none; }
+  .alt-info h4 { margin: 0 0 3px; font-size: 1.02rem; font-weight: 800; }
+  .alt-info p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
 
-  .alt-info h4 {
-    margin: 0 0 3px;
-    font-size: 1.02rem;
-    font-weight: 800;
-  }
+  .note-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--day-color, var(--accent)); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.95rem; }
+  .note-card strong { display: block; color: var(--day-color, var(--accent)); margin-bottom: 4px; font-size: 1rem; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .legend-note { text-align: center; font-size: 0.82rem; color: var(--text-muted); margin: 14px 0 6px; }
 
-  .alt-info p {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-  }
-
-  .note-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--day-color, var(--accent));
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 12px;
-    font-size: 0.95rem;
-  }
-
-  .note-card strong {
-    display: block;
-    color: var(--day-color, var(--accent));
-    margin-bottom: 4px;
-    font-size: 1rem;
-  }
-
-  .footer-links {
+  /* 懸浮迷你角色氣泡（往下滑動時在右下角陪伴） */
+  .floating-buddy {
+    position: fixed;
+    right: 14px;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    z-index: 120;
     display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 10px;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+    border-radius: 999px;
+    padding: 5px 12px 5px 6px;
+    box-shadow: 0 8px 24px rgba(15, 25, 35, 0.18);
+    cursor: pointer;
+    transform: translateY(90px);
+    opacity: 0;
+    transition: transform 0.35s var(--ease-spring), opacity 0.3s ease;
   }
 
-  .legend-note {
-    text-align: center;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    margin: 14px 0 6px;
+  .floating-buddy.visible {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .floating-buddy:active { transform: scale(0.94); }
+
+  .fb-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    animation: charIdle 2.6s ease-in-out infinite;
+  }
+
+  .fb-text {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    max-width: 170px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* 底部快捷列 */
   .bottom-bar {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 0; right: 0; bottom: 0;
     z-index: 99;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(14px);
@@ -731,14 +646,7 @@
     border-top: 1px solid var(--border);
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
   }
-
-  .bottom-inner {
-    max-width: 720px;
-    margin: 0 auto;
-    display: flex;
-    gap: 7px;
-  }
-
+  .bottom-inner { max-width: 720px; margin: 0 auto; display: flex; gap: 7px; }
   .bottom-btn {
     flex: 1;
     appearance: none;
@@ -752,34 +660,12 @@
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: transform 0.16s var(--ease-spring);
   }
+  .bottom-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-  .bottom-btn.primary {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-
-  .bottom-btn:active { transform: scale(0.95); }
-
-  /* 彈窗與滑動抽屜動畫 */
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    background: rgba(15, 20, 26, 0);
-    align-items: flex-end;
-    justify-content: center;
-    transition: background 0.25s ease;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-    background: rgba(15, 20, 26, 0.55);
-  }
-
+  /* 憑證抽屜彈窗 */
+  .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(15, 20, 26, 0.55); align-items: flex-end; justify-content: center; }
+  .modal-backdrop.open { display: flex; }
   .modal-sheet {
     background: var(--surface);
     width: 100%;
@@ -790,86 +676,25 @@
     overflow-y: auto;
     animation: sheetSlideUp 0.34s var(--ease-spring) both;
   }
-
   @keyframes sheetSlideUp {
     from { transform: translateY(100%); opacity: 0.6; }
     to { transform: translateY(0); opacity: 1; }
   }
-
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
-  }
-
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
   .modal-head h3 { margin: 0; font-size: 1.06rem; }
-
-  .close-btn {
-    appearance: none;
-    border: none;
-    background: var(--surface-soft);
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    font-size: 1rem;
-    cursor: pointer;
-  }
-
+  .close-btn { appearance: none; border: none; background: var(--surface-soft); width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
   .info-grid { display: grid; gap: 10px; font-size: 0.92rem; }
+  .info-card { background: var(--surface-soft); border-radius: 11px; padding: 11px 13px; }
+  .info-card .label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
+  .info-card .val { font-weight: 800; margin-top: 3px; word-break: break-word; }
+  .info-card .sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 3px; }
+  .copy-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .copy-tag { display: inline-block; background: #fff; border: 1px solid var(--border); padding: 4px 10px; border-radius: 7px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 
-  .info-card {
-    background: var(--surface-soft);
-    border-radius: 11px;
-    padding: 11px 13px;
-  }
-
-  .info-card .label {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    font-weight: 700;
-  }
-
-  .info-card .val {
-    font-weight: 800;
-    margin-top: 3px;
-    word-break: break-word;
-  }
-
-  .info-card .sub {
-    font-size: 0.84rem;
-    color: var(--text-muted);
-    margin-top: 3px;
-  }
-
-  .copy-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 7px;
-  }
-
-  .copy-tag {
-    display: inline-block;
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 4px 10px;
-    border-radius: 7px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.14s var(--ease-spring), background 0.15s;
-  }
-
-  .copy-tag:active { transform: scale(0.93); }
-
-  /* 浮動提示 Toast */
   .toast {
     position: fixed;
     left: 50%;
-    bottom: 76px;
+    bottom: 78px;
     transform: translate(-50%, 16px);
     background: #1C1E21;
     color: #fff;
@@ -880,14 +705,9 @@
     opacity: 0;
     pointer-events: none;
     z-index: 300;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
     transition: opacity 0.22s ease, transform 0.26s var(--ease-spring);
   }
-
-  .toast.show {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body data-day="1">
@@ -896,7 +716,7 @@
 
 <header class="topbar">
   <div class="topbar-head">
-    <div class="brand"><span class="pulse-dot"></span>SEOUL 2026｜12/17–12/21</div>
+    <div class="brand">🧣 SEOUL 2026｜12/17–12/21</div>
     <div class="quick-tools">
       <button type="button" class="tool-btn active" id="fontBtn" onclick="cycleFont()">字體：大</button>
       <button type="button" class="tool-btn" id="toggleAllBtn" onclick="toggleAllDays()">展開全部 5 天</button>
@@ -928,11 +748,70 @@
 
 <main class="container">
 
+  <!-- ==================== 人物陪伴導遊角色舞台 ==================== -->
+  <section class="companion-stage" id="companionStage" aria-label="首爾旅行陪伴導遊">
+    <div class="avatar-wrap talking" id="avatarWrap" onclick="pokeGuide()" title="點我聽導遊提醒！">
+      <!-- 原創向量插畫角色：戴毛帽圍圍巾的冬季首爾隨行小導遊 -->
+      <svg class="char-svg" viewBox="0 0 88 94" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 腳步陰影 -->
+        <ellipse cx="42" cy="89" rx="20" ry="4" fill="#1A1D20" fill-opacity="0.12"/>
+        <!-- 圍巾飄帶 -->
+        <path class="scarf-tail" d="M48 45C56 44 65 48 67 55C62 56 54 53 48 50Z" fill="#E06D53"/>
+        <!-- 身體大衣 -->
+        <path d="M26 50C26 44 33 41 42 41C51 41 58 44 58 50L61 78C61 81 58 83 55 83H29C26 83 23 81 23 78L26 50Z" fill="#2C4A63"/>
+        <!-- 大衣扣子與相機背帶 -->
+        <line x1="31" y1="43" x2="53" y2="73" stroke="#D9A05B" stroke-width="3" stroke-linecap="round"/>
+        <rect x="46" y="65" width="13" height="10" rx="2.5" fill="#1F2933"/>
+        <circle cx="52.5" cy="70" r="3" fill="#93C5FD"/>
+        <!-- 左手 -->
+        <path d="M26 51C20 55 18 63 21 68" stroke="#2C4A63" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="21" cy="69" r="3.5" fill="#F6C8A8"/>
+        <!-- 右手（揮手動畫） -->
+        <g class="wave-arm">
+          <path d="M58 51C65 46 71 41 73 35" stroke="#2C4A63" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="73" cy="34" r="4" fill="#F6C8A8"/>
+        </g>
+        <!-- 脖子圍巾圈 -->
+        <rect x="29" y="40" width="26" height="8" rx="4" fill="#E06D53"/>
+        <!-- 頭部 -->
+        <circle cx="42" cy="27" r="15" fill="#F9D5BC"/>
+        <!-- 腮紅 -->
+        <ellipse cx="33" cy="30" rx="2.8" ry="1.6" fill="#F28B82" fill-opacity="0.65"/>
+        <ellipse cx="51" cy="30" rx="2.8" ry="1.6" fill="#F28B82" fill-opacity="0.65"/>
+        <!-- 眼睛（眨眼動畫） -->
+        <g class="eye-lid">
+          <circle cx="36.5" cy="26" r="2.1" fill="#1E242B"/>
+          <circle cx="47.5" cy="26" r="2.1" fill="#1E242B"/>
+          <circle cx="37.2" cy="25.3" r="0.7" fill="#FFFFFF"/>
+          <circle cx="48.2" cy="25.3" r="0.7" fill="#FFFFFF"/>
+        </g>
+        <!-- 嘴巴（說話開合動畫） -->
+        <ellipse class="char-mouth" cx="42" cy="33" rx="2.6" ry="2" fill="#D9534F"/>
+        <!-- 冬季毛帽 -->
+        <path d="M26 23C26 13 33 8 42 8C51 8 58 13 58 23H26Z" fill="#E06D53"/>
+        <rect x="25" y="20" width="34" height="5.5" rx="2.75" fill="#F4EFE6"/>
+        <circle cx="42" cy="6" r="4.5" fill="#F4EFE6"/>
+      </svg>
+    </div>
+
+    <div class="speech-area">
+      <div class="char-meta">
+        <span class="char-name" id="charName">首爾隨行嚮導 · 小宇</span>
+        <span class="char-mood" id="charMood">● 抵達首爾模式</span>
+      </div>
+      <div class="speech-bubble" id="speechText">
+        歡迎出發！今天 15:40 桃園 T1 飛仁川 T2，落地後直接去 B1 29 號月台搭 6001 巴士就能直達忠武路喔！
+      </div>
+      <div class="speech-actions">
+        <button type="button" class="mini-prompt" onclick="nextTip()">💬 下一句提醒</button>
+        <button type="button" class="mini-prompt" onclick="openModal()">🎫 看機票住宿碼</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== DAY 1 ==================== -->
   <section class="day-section active" id="day-1" style="--day-color:#223E52; --day-soft:#E8F0F5; --day-border:#C1D2DE;">
     <div class="hero-card">
-      <div class="hero-orb one"></div>
-      <div class="hero-orb two"></div>
       <div class="hero-kicker">SEOUL 2026 · DAY 1 / 5</div>
       <div class="hero-main">
         <span class="hero-date">12/17</span>
@@ -942,7 +821,6 @@
       <div class="hero-banner">CI162 桃園 T1 → 仁川 T2（電子機票確認）</div>
     </div>
 
-    <!-- Gmail 航班與住宿電子憑證卡 -->
     <div class="wallet-card reveal">
       <div class="wallet-head">
         <span class="wallet-title">🎫 Gmail 電子機票與住宿憑證</span>
@@ -968,7 +846,6 @@
       </div>
     </div>
 
-    <!-- 路線規劃總覽 -->
     <div class="route-box reveal">
       <div class="route-box-header">
         <span class="route-box-title">🧭 當日路線規劃總覽</span>
@@ -1006,7 +883,7 @@
     </div>
 
     <div class="timeline">
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="在桃園 T1 報到後先吃碗熱牛肉麵，飛機上還會有一頓華航餐點，19:15 落地剛好不餓！">
         <div class="tl-top">
           <span class="tl-time">12:45 起</span>
           <span class="tl-title">午餐首選｜三商巧福</span>
@@ -1014,10 +891,11 @@
         <p class="tl-desc">建議起飛前 2–3 小時（約 12:40–13:40）至桃園 T1 華航櫃台報到，再搭電梯或手扶梯到 B1 美食街用餐（安檢前）。</p>
         <div class="chip-row">
           <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E5%95%86%E5%B7%A7%E7%A6%8F%20%E6%A1%83%E5%9C%92%E6%A9%9F%E5%A0%B4%20%E7%AC%AC%E4%B8%80%E8%88%AA%E5%BB%88" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="華航 CI162 訂位代號是 DK4LDS，記得起飛後把台灣大哥大原號漫遊切好，落地就能連網！">
         <div class="tl-top">
           <span class="tl-time">15:40</span>
           <span class="tl-title">CI162 桃園 T1 起飛</span>
@@ -1026,10 +904,11 @@
         <div class="chip-row">
           <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E6%A1%83%E5%9C%92%E5%9C%8B%E9%9A%9B%E6%A9%9F%E5%A0%B4%20%E7%AC%AC%E4%B8%80%E8%88%AA%E5%BB%88" target="_blank">桃園 T1</a>
           <a class="chip web" href="https://booking.china-airlines.com/FlightStatus/?country=tw&locale=zh" target="_blank">華航航班動態</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="抵達仁川 T2 後順著 Bus 指標下到 B1 交通中心，售票機可直接刷信用卡買 6001 或 6015 車票（₩17,000）。">
         <div class="tl-top">
           <span class="tl-time">19:15</span>
           <span class="tl-title">抵達仁川機場 T2</span>
@@ -1038,10 +917,11 @@
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%AD2%ED%84%B0%EB%AF%B8%EB%84%90" target="_blank">仁川 T2</a>
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%AD1%ED%84%B0%EB%AF%B8%EB%84%90" target="_blank">仁川 T1</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="6001（29號月台）跟 6015（28號月台）都能到忠武路，哪班先發車就搭哪班，行李交給司機放車腹超輕鬆！">
         <div class="tl-top">
           <span class="tl-time">20:10 起</span>
           <span class="tl-title">搭 6001 / 6015 到忠武路</span>
@@ -1050,10 +930,11 @@
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%B6%A9%EB%AC%B4%EB%A1%9C%EC%97%AD%20%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84%20%ED%95%9C%EA%B5%AD%EC%9D%98%EC%A7%91%2002152" target="_blank">6001 下車站</a>
           <a class="chip naver" href="https://map.naver.com/p/search/%ED%98%B8%ED%85%94%ED%94%BC%EC%A0%9C%EC%9D%B4%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%EC%97%AD%20%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4" target="_blank">6015 下車站</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="COMOCASA 是密碼自助入住，記得先存好當天 15:30 寄來的門禁密碼，線上禮賓服務開到 23:00。">
         <div class="tl-top">
           <span class="tl-time">21:30 起</span>
           <span class="tl-title">COMOCASA residence 自助入住</span>
@@ -1062,10 +943,11 @@
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EA%BC%AC%EB%AA%A8%EA%B9%8C%EC%82%AC%20%EB%A0%88%EC%A7%80%EB%8D%98%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%2024" target="_blank">住宿地圖</a>
           <button type="button" class="chip" onclick="copyText('서울 중구 충무로 24', '韓文地址')">複製韓文地址</button>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="放好行李走 8 分鐘到黃土谷吃炭火燒肉，24 小時營業完全不用趕時間！想喝熱湯也有旁邊的正誠血腸湯。">
         <div class="tl-top">
           <span class="tl-time">入住後</span>
           <span class="tl-title">晚餐首選｜黃土谷</span>
@@ -1073,6 +955,7 @@
         <p class="tl-desc">從住宿步行約 8–12 分，往忠武路站、서애로。店家資訊列 24 小時。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/24%EC%8B%9C%EC%B0%B8%EC%88%AF%EA%B5%AC%EC%9D%B4%20%ED%99%A9%ED%86%A0%EA%B3%A8%20%EC%B6%A9%EB%AC%B4%EB%A1%9C" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
     </div>
@@ -1126,8 +1009,6 @@
   <!-- ==================== DAY 2 ==================== -->
   <section class="day-section" id="day-2" style="--day-color:#2B5943; --day-soft:#E9F3EE; --day-border:#BFD8CA;">
     <div class="hero-card">
-      <div class="hero-orb one"></div>
-      <div class="hero-orb two"></div>
       <div class="hero-kicker">SEOUL 2026 · DAY 2 / 5</div>
       <div class="hero-main">
         <span class="hero-date">12/18</span>
@@ -1174,7 +1055,7 @@
     </div>
 
     <div class="timeline">
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="如果想吃 London Bagel Museum，建議 08:00 到安國店直接選外帶排隊最快，09:15 前離開就能從容走到 MMCA！">
         <div class="tl-top">
           <span class="tl-time">08:00</span>
           <span class="tl-title">安國買貝果（可選）</span>
@@ -1182,10 +1063,11 @@
         <p class="tl-desc">乙支路 3 街站搭 3 號線到安國，含步行約 20–30 分。優先外帶，09:15 前離店；走到 MMCA 約 12–18 分。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EB%9F%B0%EB%8D%98%EB%B2%A0%EC%9D%B4%EA%B8%80%EB%AE%A4%EC%A7%80%EC%97%84%20%EC%95%88%EA%B5%AD%EC%A0%90" target="_blank">London Bagel Museum</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="MMCA 徐道獲展已經購票完成啦！建議 09:45 抵達現場換票入場，至少留 2 小時慢慢欣賞大型織物建築裝置。">
         <div class="tl-top">
           <span class="tl-time">10:00–12:00</span>
           <span class="tl-title">MMCA Seoul｜已預訂</span>
@@ -1193,10 +1075,11 @@
         <p class="tl-desc">建議 09:45 抵達。首爾館，主看徐道獲展（已註冊會員並完成購票）。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EA%B5%AD%EB%A6%BD%ED%98%84%EB%8C%80%EB%AF%B8%EC%88%A0%EA%B4%80%20%EC%84%9C%EC%9A%B8" target="_blank">MMCA 首爾館</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="冬天中午喝一碗清澈濃郁的安岩豬肉湯飯最暖胃！若排隊人多，館旁的黃生家刀削麵也是米其林必比登名店。">
         <div class="tl-top">
           <span class="tl-time">12:15</span>
           <span class="tl-title">午餐首選｜安岩</span>
@@ -1204,10 +1087,11 @@
         <p class="tl-desc">從 MMCA 沿北村路 5 街往安國方向步行約 8–12 分。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%95%88%EC%95%94%20%EB%B6%81%EC%B4%8C%EB%A1%9C5%EA%B8%B8%2010" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="北村住宅紅區管制時間是 10:00–17:00，我們 13:30 進去時間剛剛好，拍照記得降低音量尊重當地住戶喔！">
         <div class="tl-top">
           <span class="tl-time">13:30</span>
           <span class="tl-title">北村韓屋村</span>
@@ -1215,10 +1099,11 @@
         <p class="tl-desc">從午餐店步行約 5–15 分進北村。住宅紅區 10:00–17:00 開放。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EB%B6%81%EC%B4%8C%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84" target="_blank">北村韓屋村</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="雲峴宮就在北村往光化門的順路上，建築古樸好拍，剛好當作下午散步的中繼點。">
         <div class="tl-top">
           <span class="tl-time">15:30–16:20</span>
           <span class="tl-title">雲峴宮</span>
@@ -1226,10 +1111,11 @@
         <p class="tl-desc">北村步行約 15–25 分，看看仍在原址的朝鮮晚期宅邸。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%9A%B4%ED%98%84%EA%B6%81" target="_blank">雲峴宮</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="重頭戲來啦！17:30 先逛光化門聖誕市集，18:20 準時看城門投影秀，接著順著清溪廣場一路散步賞燈到三一橋！">
         <div class="tl-top">
           <span class="tl-time">17:30–19:20</span>
           <span class="tl-title">光化門市集 → 清溪川</span>
@@ -1239,10 +1125,11 @@
           <a class="chip naver" href="https://map.naver.com/p/search/%EA%B4%91%ED%99%94%EB%AC%B8%20%EB%A7%88%EC%BC%93%20%EA%B4%91%ED%99%94%EB%AC%B8%EA%B4%91%EC%9E%A5" target="_blank">光化門市集</a>
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%B2%AD%EA%B3%84%EA%B4%91%EC%9E%A5" target="_blank">清溪廣場</a>
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%B2%AD%EA%B3%84%EC%B2%9C%20%EC%82%BC%EC%9D%BC%EA%B5%90" target="_blank">三一橋</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="從三一橋往南走到明洞吃鑄鐵鍋泡菜五花肉，吃完走回忠武路住宿只要幾分鐘，不用再擠地鐵回弘大！">
         <div class="tl-top">
           <span class="tl-time">19:20 起</span>
           <span class="tl-title">晚餐首選｜鑄鐵鍋泡菜五花肉</span>
@@ -1250,6 +1137,7 @@
         <p class="tl-desc">從清溪川三一橋往南經乙支路 3 街，步行約 15–25 分。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EB%AC%B4%EC%87%A0%EA%B9%80%EC%B9%98%EC%82%BC%EA%B2%B9%20%EB%AA%85%EB%8F%99%EC%A0%90" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
     </div>
@@ -1305,8 +1193,6 @@
   <!-- ==================== DAY 3 ==================== -->
   <section class="day-section" id="day-3" style="--day-color:#4E3C69; --day-soft:#EFEBF5; --day-border:#D0C6E0;">
     <div class="hero-card">
-      <div class="hero-orb one"></div>
-      <div class="hero-orb two"></div>
       <div class="hero-kicker">SEOUL 2026 · DAY 3 / 5</div>
       <div class="hero-main">
         <span class="hero-date">12/19</span>
@@ -1353,7 +1239,7 @@
     </div>
 
     <div class="timeline">
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="Leeum 早上 10:00 準時開館人最少！買 M2 具貞阿特展票（KRW 18,000）就能直接順看 M1 韓國古美術常設展與旋轉樓梯。">
         <div class="tl-top">
           <span class="tl-time">10:00–12:15</span>
           <span class="tl-title">Leeum Museum of Art</span>
@@ -1361,10 +1247,11 @@
         <p class="tl-desc">忠武路 4 號線到三角地，轉 6 號線至漢江鎮，含步行約 35–45 分。看 M2《Koo Jeong A: OUSSSMOS》及 M1 古美術。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EB%A6%AC%EC%9B%80%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank">Leeum 地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="Parc Seoul 就在 Leeum 旁邊的漢南洞巷弄裡，走 5 分鐘就到！週六中午記得 13:25 前吃完叫車過漢南大橋。">
         <div class="tl-top">
           <span class="tl-time">12:20</span>
           <span class="tl-title">午餐首選｜Parc Seoul</span>
@@ -1372,10 +1259,11 @@
         <p class="tl-desc">從 Leeum 沿梨泰院路 55 街往漢南洞巷內步行約 5–10 分。週六可先訂位。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EB%B9%A0%EB%A5%B4%ED%81%AC%20%ED%95%9C%EB%82%A8%EB%B3%B8%EC%A0%90" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="清潭新世界藝廊藏在 Boon The Shop 地下一樓，Jean Jullien《LUGO》展期只到 1/5，看完還能順逛樓上選品店！">
         <div class="tl-top">
           <span class="tl-time">14:00–15:00</span>
           <span class="tl-title">清潭新世界藝廊</span>
@@ -1383,10 +1271,11 @@
         <p class="tl-desc">漢南午餐後搭車約 25–40 分。Jean Jullien《LUGO》在 Boon The Shop B1，展至 1/5。現場入場，導覽另約。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%8B%A0%EC%84%B8%EA%B3%84%EA%B0%A4%EB%9F%AC%EB%A6%AC%20%EC%B2%AD%EB%8B%B4%20%EC%95%95%EA%B5%AC%EC%A0%95%EB%A1%9C60%EA%B8%B8%2021" target="_blank">清潭新世界藝廊</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="週六傍晚 16:00 後江南往明洞容易小塞車，15:45 左右叫 Kakao T 或 Uber 回樂天百貨時間最充裕！">
         <div class="tl-top">
           <span class="tl-time">15:00 起</span>
           <span class="tl-title">清潭休息 → 明洞</span>
@@ -1394,10 +1283,11 @@
         <p class="tl-desc">看展後可在清潭喝杯咖啡。約 15:45–16:00 搭計程車往明洞，估 30–50 分。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%B2%AD%EB%8B%B4%EB%8F%99%20%EA%B0%95%EB%82%A8%EA%B5%AC" target="_blank">清潭洞</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="12 月的樂天百貨明洞本店外牆有超華麗聖誕燈飾秀，逛完記得去對面新世界百貨角度拍外牆全景！">
         <div class="tl-top">
           <span class="tl-time">16:30–18:30</span>
           <span class="tl-title">樂天百貨明洞本店</span>
@@ -1405,10 +1295,11 @@
         <p class="tl-desc">週末營業至 20:30。逛完可在百貨外拍聖誕燈。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EB%A1%AF%EB%8D%B0%EB%B0%B1%ED%99%94%EC%A0%90%20%EB%B3%B8%EC%A0%90" target="_blank">樂天明洞本店</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="咸草醬蟹最後點餐是 21:30，18:30 過去剛好避開最尖峰，蟹黃拌飯配海苔超銷魂！">
         <div class="tl-top">
           <span class="tl-time">18:30 起</span>
           <span class="tl-title">晚餐首選｜咸草醬蟹</span>
@@ -1416,6 +1307,7 @@
         <p class="tl-desc">從樂天百貨穿過明洞商圈，步行約 10–15 分。21:30 最後點餐。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%ED%95%A8%EC%B4%88%EA%B0%84%EC%9E%A5%EA%B2%8C%EC%9E%A5%20%EB%AA%85%EB%8F%99" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
     </div>
@@ -1471,8 +1363,6 @@
   <!-- ==================== DAY 4 ==================== -->
   <section class="day-section" id="day-4" style="--day-color:#1F5B6B; --day-soft:#E7F3F6; --day-border:#BDD8DF;">
     <div class="hero-card">
-      <div class="hero-orb one"></div>
-      <div class="hero-orb two"></div>
       <div class="hero-kicker">SEOUL 2026 · DAY 4 / 5</div>
       <div class="hero-main">
         <span class="hero-date">12/20</span>
@@ -1519,7 +1409,7 @@
     </div>
 
     <div class="timeline">
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="從乙支路 4 街搭 5 號線不用轉乘就能到汝矣渡口，出站後轉公車 261/5633/5634 兩站就到 63 大樓！">
         <div class="tl-top">
           <span class="tl-time">09:00 左右</span>
           <span class="tl-title">從忠武路出發</span>
@@ -1528,10 +1418,11 @@
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%9D%84%EC%A7%80%EB%A1%9C4%EA%B0%80%EC%97%AD" target="_blank">乙支路4街站</a>
           <a class="chip naver" href="https://map.naver.com/p/search/63%EB%B9%8C%EB%94%A9" target="_blank">63 大樓</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="龐畢度韓華館一次看夏卡爾＋Refik Anadol 數位藝術雙展（成人雙展票 ₩35,000），記得預留至少 2 小時！">
         <div class="tl-top">
           <span class="tl-time">10:00–12:30</span>
           <span class="tl-title">Centre Pompidou Hanwha</span>
@@ -1540,10 +1431,11 @@
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%ED%90%81%ED%94%BC%EB%91%90%EC%84%BC%ED%84%B0%20%ED%95%9C%ED%99%94" target="_blank">龐畢度地圖</a>
           <a class="chip web" href="https://www.centrepompidou-hanwha.kr/visit/tickets/list" target="_blank">雙展訂票</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="在汝矣島吃完炭烤鰻魚補滿體力，如果不想跑遠，63 大樓 57 樓百里香也能一邊看漢江風景一邊吃中餐！">
         <div class="tl-top">
           <span class="tl-time">12:50</span>
           <span class="tl-title">午餐首選｜鰻魚人</span>
@@ -1551,10 +1443,11 @@
         <p class="tl-desc">從 63 大樓搭計程車約 10–20 分，汝矣島站 3 號出口旁 B1。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%9E%A5%EC%96%B4%EC%9D%B8%20%EC%97%AC%EC%9D%98%EB%8F%84%20%EC%9D%98%EC%82%AC%EB%8B%B9%EB%8C%80%EB%A1%9C%2097" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="14:15 從汝矣島直接搭計程車去南山纜車下站最省力，車程抓 35–60 分剛好接上 15:00 排隊。">
         <div class="tl-top">
           <span class="tl-time">14:15</span>
           <span class="tl-title">汝矣島 → 南山</span>
@@ -1562,10 +1455,11 @@
         <p class="tl-desc">從午餐店搭計程車往纜車下站，約 35–60 分。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EB%82%A8%EC%82%B0%EC%BC%80%EC%9D%B4%EB%B8%94%EC%B9%B4" target="_blank">纜車下站</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="今天日落約 17:17！週末排纜車人多，若現場排隊超過 1 小時，果斷改搭 01A / 01B 循環巴士上山才不會錯過夕陽！">
         <div class="tl-top">
           <span class="tl-time">15:00–15:30</span>
           <span class="tl-title">到纜車下站排隊</span>
@@ -1573,10 +1467,11 @@
         <p class="tl-desc">目標 16:30 前上山，約 17:17 日落。等日落後再決定是否上付費景觀台。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/N%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank">N 首爾塔</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="今天下午預報有雨雪機率，上山前記得看一眼能見度；若起大霧或雨雪，改在明洞喝咖啡逛街也很舒服！">
         <div class="tl-top">
           <span class="tl-time">17:30 左右</span>
           <span class="tl-title">山頂 → 南山纜車下站</span>
@@ -1584,10 +1479,11 @@
         <p class="tl-desc">看完日落走到上站，搭纜車、含排隊約 20–45 分，週末人多可能更久。遇低雲或雨雪，改在明洞室內休息。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EB%82%A8%EC%82%B0%EC%BC%80%EC%9D%B4%EB%B8%94%EC%B9%B4" target="_blank">南山纜車</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="從南山纜車下站一路下坡走 15 分鐘就到明洞香港飯店0410，來碗熱騰騰的炸醬麵跟糖醋肉收尾！">
         <div class="tl-top">
           <span class="tl-time">18:30–19:15</span>
           <span class="tl-title">晚餐首選｜香港飯店0410（明洞炸醬麵）</span>
@@ -1595,6 +1491,7 @@
         <p class="tl-desc">從纜車下站步行約 12–18 分。山頂到餐廳含纜車及步行抓約 35–65 分。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%ED%99%8D%EC%BD%A9%EB%B0%98%EC%A0%900410%20%EB%AA%85%EB%8F%99%EC%A0%90" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
     </div>
@@ -1658,8 +1555,6 @@
   <!-- ==================== DAY 5 ==================== -->
   <section class="day-section" id="day-5" style="--day-color:#6E4A30; --day-soft:#F4EEE9; --day-border:#DECFC2;">
     <div class="hero-card">
-      <div class="hero-orb one"></div>
-      <div class="hero-orb two"></div>
       <div class="hero-kicker">SEOUL 2026 · DAY 5 / 5</div>
       <div class="hero-main">
         <span class="hero-date">12/21</span>
@@ -1669,7 +1564,6 @@
       <div class="hero-banner">CI261 13:45 金浦國際線起飛 → 15:30 台北松山 T1</div>
     </div>
 
-    <!-- 回程登機證卡（從 Gmail 匯入） -->
     <div class="wallet-card reveal">
       <div class="wallet-head">
         <span class="wallet-title">✈️ 回程電子機票資訊</span>
@@ -1732,7 +1626,7 @@
     </div>
 
     <div class="timeline">
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="回程早上吃一碗熱呼呼的希粥希粥（鮑魚粥或牛肉粥）最舒服，吃完回房拿行李 10:00 準時出發！">
         <div class="tl-top">
           <span class="tl-time">08:30–09:15</span>
           <span class="tl-title">希粥希粥／住宿咖啡館</span>
@@ -1741,10 +1635,11 @@
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%ED%9D%AC%EC%A3%BD%ED%9D%AC%EC%A3%BD%20%EB%AA%85%EB%8F%998%EA%B0%80%EA%B8%B8%2052" target="_blank">希粥希粥</a>
           <a class="chip naver" href="https://map.naver.com/p/search/%EA%BC%AC%EB%AA%A8%EA%B9%8C%EC%82%AC%20%EB%A0%88%EC%A7%80%EB%8D%98%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%B6%A9%EB%AC%B4%EB%A1%9C%2024" target="_blank">COMOCASA</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="記得確認地鐵 5 號線月台方向是「往傍花（방화）」，一車直達金浦機場完全不用搬行李轉車！">
         <div class="tl-top">
           <span class="tl-time">10:00</span>
           <span class="tl-title">退房 → 金浦國際線</span>
@@ -1753,10 +1648,11 @@
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EC%9D%84%EC%A7%80%EB%A1%9C4%EA%B0%80%EC%97%AD" target="_blank">乙支路4街站</a>
           <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">金浦國際線</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="金浦機場分成國內線與國際線，出地鐵站請跟著 International Terminal 指標走，每人託運限重 23 公斤喔！">
         <div class="tl-top">
           <span class="tl-time">11:15 左右</span>
           <span class="tl-title">到航廈先報到</span>
@@ -1764,10 +1660,11 @@
         <p class="tl-desc">先到 2 樓華航櫃台報到、托運（每人 23kg），再依剩餘時間用餐。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">金浦國際線</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="金浦國際線入關後餐廳選擇較少，建議托運完先在安檢前 4 樓大清 Maru 或 3 樓 Egg Drop 吃飽再過安檢！">
         <div class="tl-top">
           <span class="tl-time">報到後</span>
           <span class="tl-title">午餐首選｜大清 Maru</span>
@@ -1775,10 +1672,11 @@
         <p class="tl-desc">從金浦國際線 2 樓報到區上 4 樓，約 4–8 分。安檢前。</p>
         <div class="chip-row">
           <a class="chip naver" href="https://map.naver.com/p/search/%EA%B9%80%ED%8F%AC%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0%20%EB%8C%80%EC%B2%AD%EB%A7%88%EB%A3%A8" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item reveal">
+      <div class="tl-item reveal" data-guide="13:45 起飛、15:30 就能回到台北松山第一航廈，下飛機回家超快超輕鬆，祝旅途平安愉快！">
         <div class="tl-top">
           <span class="tl-time">13:45 → 15:30</span>
           <span class="tl-title">CI261 金浦 → 台北松山 T1</span>
@@ -1786,10 +1684,11 @@
         <p class="tl-desc">中華航空 CI261（飛行時間 2 小時 45 分，B737-800，13:45 韓國時間起飛 → 15:30 台灣時間抵達松山第一航廈）。</p>
         <div class="chip-row">
           <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8C%97%E6%9D%BE%E5%B1%B1%E6%A9%9F%E5%A0%B4%20%E5%9C%8B%E9%9A%9B%E7%B7%9A" target="_blank">松山機場 T1</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
 
-      <div class="tl-item meal reveal">
+      <div class="tl-item meal reveal" data-guide="回到松山 T1 如果肚子餓了，入境大廳旁的麥記燒臘或 2 樓大心泰式麵食都能直接開吃！">
         <div class="tl-top">
           <span class="tl-time">入境後</span>
           <span class="tl-title">晚餐首選｜麥記燒臘</span>
@@ -1797,6 +1696,7 @@
         <p class="tl-desc">從松山 T1 入境大廳步行至同層外候機室，約 3–6 分。</p>
         <div class="chip-row">
           <a class="chip google" href="https://www.google.com/maps/search/?api=1&query=%E9%BA%A5%E8%A8%98%E7%87%92%E8%87%98%20%E6%9D%BE%E5%B1%B1%E6%A9%9F%E5%A0%B4" target="_blank">餐廳地圖</a>
+          <button type="button" class="chip tip" onclick="speakCard(this)">導遊解說</button>
         </div>
       </div>
     </div>
@@ -1811,7 +1711,7 @@
           <h4>Egg Drop｜蛋三明治</h4>
           <p>搭電梯或手扶梯到 3 樓公共候機區，約 3–6 分。安檢前。</p>
         </div>
-        <a class="chip naver" href="https://map.naver.com/p/search/%EC%97%90%EA%B7%B8%EB%93%9C%EB%9E%8D%20%EA%B9%80%ED%8F%AC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">地圖</a>
+        <a class="chip naver" href="https://map.naver.com/p/search/%EC%97%90%EA%B7%B8%EB%93%9C%EB%9E%8D%20%EA%B9%80%ED%8F%AC%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0" target="_blank">地圖</a>
       </div>
     </div>
 
@@ -1839,8 +1739,14 @@
     </div>
   </section>
 
-  <p class="legend-note">時間為估計，不含餐廳排隊 · 標示 <strong>N</strong> 連 Naver Map，標示 <strong>G</strong> 連 Google Maps</p>
+  <p class="legend-note">點擊任一張行程的「💬 導遊解說」或上方小宇頭像，即可切換陪伴提醒 · <strong>N</strong> Naver Map / <strong>G</strong> Google Maps</p>
 </main>
+
+<!-- 捲動到底部時出現的右下角懸浮陪伴小人 -->
+<div class="floating-buddy" id="floatingBuddy" onclick="scrollToCompanion()">
+  <div class="fb-avatar">🧣</div>
+  <div class="fb-text" id="fbText">小宇陪你逛首爾 · 點我看提醒</div>
+</div>
 
 <!-- 底部快捷列 -->
 <div class="bottom-bar">
@@ -1921,9 +1827,108 @@
 
 <script>
   let showAll = false;
+  let currentDay = '1';
+  let tipIndex = 0;
   const fontOrder = ['md', 'lg', 'xl'];
   const fontLabels = { md: '字體：中', lg: '字體：大', xl: '字體：特大' };
   let curFont = 'lg';
+
+  /* 每日隨行角色專屬台詞庫 */
+  const guideScripts = {
+    '1': {
+      mood: '● 抵達首爾模式',
+      lines: [
+        '歡迎出發！今天 15:40 桃園 T1 飛仁川 T2，落地後直接去 B1 29 號月台搭 6001 巴士就能直達忠武路喔！',
+        '小提醒：COMOCASA 的門禁密碼會在今天 15:30 發送，記得先截圖存起來，21:30 抵達直接輸入就能進房！',
+        '放完行李肚子餓的話，走 8 分鐘就到 24 小時營業的黃土谷炭火燒肉，或是喝碗熱騰騰的正誠血腸湯～'
+      ]
+    },
+    '2': {
+      mood: '● 三清洞看展＆燈節模式',
+      lines: [
+        '早安！10:00 MMCA 徐道獲展已經購票完成啦，我們 09:45 到現場換票剛剛好，預留 2 小時慢慢逛！',
+        '今天全程由北往南順向散步：MMCA → 北村韓屋村 → 雲峴宮 → 17:30 光化門聖誕市集 → 清溪川燈節，完全不走回頭路！',
+        '18:20 記得抬頭看光化門城門燈光投影秀，逛完清溪川順路走回明洞吃鑄鐵鍋泡菜五花肉超完美！'
+      ]
+    },
+    '3': {
+      mood: '● 雙館看展＆明洞購物模式',
+      lines: [
+        '週六早安！10:00 先去漢南洞看 Leeum 美術館（具貞阿特展＋古美術），12:20 就在旁邊的 Parc Seoul 吃午餐！',
+        '午後跨漢南大橋去清潭新世界藝廊看 Jean Jullien《LUGO》，大約 15:45 叫計程車回明洞樂天百貨拍聖誕燈飾～',
+        '晚餐去明洞吃咸草醬蟹，記得最後點餐是 21:30，18:30 左右過去剛剛好！'
+      ]
+    },
+    '4': {
+      mood: '● 龐畢度＆南山日落模式',
+      lines: [
+        '週日出發去汝矣島 63 大樓看龐畢度雙展（夏卡爾＋Refik Anadol），10:00 開館進去逛 2.5 小時最充裕！',
+        '今天日落時間大約 17:17，我們 15:00 左右到南山纜車下站排隊；如果週末人太多，改搭 01A/01B 循環巴士上山最快！',
+        '預報今天下午有雨雪機率，上山前點下方「短期預報」看一眼天氣，如果起霧就改在明洞喝咖啡逛街吧！'
+      ]
+    },
+    '5': {
+      mood: '● 悠閒收尾＆金浦返台模式',
+      lines: [
+        '最後一天不趕時間！08:30 先去吃碗熱呼呼的希粥希粥，回來整理行李 10:00 退房出發～',
+        '從乙支路 4 街站搭地鐵 5 號線「往傍花方向」一車直達金浦機場，完全不用搬行李轉車！',
+        '11:15 到金浦國際線 2 樓先辦報到與托運（每人 23kg），再去 4 樓大清 Maru 吃飽飽，13:45 準時飛回松山 T1！'
+      ]
+    }
+  };
+
+  let typeTimer;
+  function animateSpeech(text, scrollToTop = false) {
+    const bubble = document.getElementById('speechText');
+    const wrap = document.getElementById('avatarWrap');
+    const fb = document.getElementById('fbText');
+
+    wrap.classList.remove('talking');
+    void wrap.offsetWidth;
+    wrap.classList.add('talking');
+
+    fb.textContent = text;
+    clearInterval(typeTimer);
+    bubble.textContent = '';
+    let i = 0;
+    typeTimer = setInterval(() => {
+      bubble.textContent += text.charAt(i);
+      i++;
+      if (i >= text.length) {
+        clearInterval(typeTimer);
+        setTimeout(() => wrap.classList.remove('talking'), 300);
+      }
+    }, 22);
+
+    if (scrollToTop) {
+      document.getElementById('companionStage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function pokeGuide() {
+    nextTip();
+  }
+
+  function nextTip() {
+    const d = guideScripts[currentDay] || guideScripts['1'];
+    tipIndex = (tipIndex + 1) % d.lines.length;
+    animateSpeech(d.lines[tipIndex]);
+  }
+
+  function speakCard(btn) {
+    const card = btn.closest('.tl-item');
+    document.querySelectorAll('.tl-item.active-stop').forEach(el => el.classList.remove('active-stop'));
+    card.classList.add('active-stop');
+    const msg = card.getAttribute('data-guide');
+    if (msg) {
+      animateSpeech(msg, true);
+    }
+  }
+
+  function scrollToCompanion() {
+    document.getElementById('companionStage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    nextTip();
+  }
 
   /* 進場捲動動畫觀察器 */
   const observer = new IntersectionObserver((entries) => {
@@ -1942,12 +1947,19 @@
     });
   }
 
-  /* 頂部閱讀進度條 */
+  /* 頂部進度條與懸浮小人顯示控制 */
   window.addEventListener('scroll', () => {
     const doc = document.documentElement;
     const max = doc.scrollHeight - doc.clientHeight;
     const pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
     document.getElementById('scrollProgress').style.width = pct + '%';
+
+    const fb = document.getElementById('floatingBuddy');
+    if (doc.scrollTop > 220) {
+      fb.classList.add('visible');
+    } else {
+      fb.classList.remove('visible');
+    }
   }, { passive: true });
 
   function cycleFont() {
@@ -1962,6 +1974,8 @@
 
   function selectDay(day) {
     showAll = false;
+    currentDay = day;
+    tipIndex = 0;
     document.getElementById('toggleAllBtn').classList.remove('active');
     document.getElementById('toggleAllBtn').textContent = '展開全部 5 天';
     document.body.setAttribute('data-day', day);
@@ -1973,6 +1987,10 @@
     document.querySelectorAll('.day-section').forEach(sec => {
       sec.classList.toggle('active', sec.id === 'day-' + day);
     });
+
+    const d = guideScripts[day];
+    document.getElementById('charMood').textContent = d.mood;
+    animateSpeech(d.lines[0]);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
     triggerReveals();
@@ -1987,6 +2005,8 @@
       btn.textContent = '切回單日檢視';
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.day-section').forEach(s => s.classList.add('active'));
+      document.getElementById('charMood').textContent = '● 5 天全景總覽模式';
+      animateSpeech('已展開全部 5 天行程！點擊任何一站的「💬 導遊解說」，我都會立刻為你重點提醒喔！');
       triggerReveals();
     } else {
       selectDay('1');
@@ -2016,7 +2036,10 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', triggerReveals);
+  document.addEventListener('DOMContentLoaded', () => {
+    triggerReveals();
+    animateSpeech(guideScripts['1'].lines[0]);
+  });
 </script>
 </body>
 </html>
