@@ -45,7 +45,7 @@
 
   body {
     margin: 0;
-    padding: 0 0 calc(118px + env(safe-area-inset-bottom));
+    padding: 0 0 calc(112px + env(safe-area-inset-bottom));
     line-height: 1.65;
     font-size: 1rem;
     overflow-x: hidden;
@@ -163,41 +163,205 @@
     padding: 14px 14px 20px;
   }
 
-  /* ==================== 人物陪伴導遊橫幅（每日頂部角色互動） ==================== */
-  .companion-stage {
-    background: var(--surface);
-    border: 1.5px solid var(--accent-border);
+  /* ==================== 右下角懸浮可拖曳導遊角色與疊加對話框 ==================== */
+  .floating-companion {
+    position: fixed;
+    right: 14px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    z-index: 180;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    max-width: calc(100vw - 24px);
+  }
+
+  .floating-companion.align-left {
+    align-items: flex-start;
+  }
+
+  .floating-companion.dragging {
+    transition: none !important;
+    cursor: grabbing;
+  }
+
+  .floating-companion.snapping {
+    transition: left 0.36s var(--ease-spring), top 0.36s var(--ease-spring);
+  }
+
+  /* 疊加對話氣泡卡片（可收合、不擋住底下操作） */
+  .overlay-bubble {
+    width: min(330px, calc(100vw - 28px));
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid var(--accent);
     border-radius: 18px;
-    padding: 14px 15px;
-    margin-bottom: 14px;
-    box-shadow: 0 8px 24px rgba(20, 30, 42, 0.08);
+    padding: 11px 13px;
+    box-shadow: 0 12px 32px rgba(15, 24, 36, 0.22);
+    transform-origin: bottom right;
+    transition: opacity 0.26s var(--ease-spring), transform 0.3s var(--ease-spring);
+    position: relative;
+  }
+
+  .floating-companion.align-left .overlay-bubble {
+    transform-origin: bottom left;
+  }
+
+  .overlay-bubble.minimized {
+    opacity: 0;
+    transform: scale(0.75) translateY(14px);
+    pointer-events: none;
+    position: absolute;
+    bottom: 86px;
+  }
+
+  .ob-header {
     display: flex;
     align-items: center;
-    gap: 14px;
-    position: relative;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .ob-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .char-name {
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .char-mood {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .companion-stage::after {
-    content: "";
-    position: absolute;
-    right: -25px;
-    top: -25px;
-    width: 110px;
-    height: 110px;
+  .ob-min-btn {
+    appearance: none;
+    border: none;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background: var(--accent-soft);
-    opacity: 0.7;
-    pointer-events: none;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .avatar-wrap {
-    flex-shrink: 0;
-    width: 82px;
-    height: 88px;
-    position: relative;
+  .speech-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    margin: 0;
+    min-height: 2.7em;
+  }
+
+  .speech-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .speech-btns {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .mini-prompt {
+    appearance: none;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
     cursor: pointer;
-    user-select: none;
+    transition: transform 0.15s var(--ease-spring), background 0.15s, color 0.15s;
+  }
+
+  .mini-prompt:active {
+    transform: scale(0.93);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .drag-hint {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* 懸浮角色圓形徽章（預設右下角，可任意拖曳移動） */
+  .avatar-dock {
+    width: 78px;
+    height: 82px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 2px solid var(--accent);
+    box-shadow: 0 10px 26px rgba(15, 25, 35, 0.22);
+    padding: 4px;
+    position: relative;
+    cursor: grab;
+    transition: transform 0.22s var(--ease-spring), box-shadow 0.22s;
+  }
+
+  .floating-companion.dragging .avatar-dock {
+    transform: scale(1.08);
+    box-shadow: 0 16px 34px rgba(15, 25, 35, 0.3);
+    cursor: grabbing;
+  }
+
+  .unread-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #E06D53;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    display: none;
+    animation: pulseBadge 1.8s infinite;
+  }
+
+  .overlay-bubble.minimized + .avatar-dock .unread-dot {
+    display: block;
+  }
+
+  @keyframes pulseBadge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
   }
 
   /* 角色呼吸與走路晃動動畫 */
@@ -209,36 +373,28 @@
     transform-origin: bottom center;
   }
 
-  .avatar-wrap.talking .char-svg {
+  .avatar-dock.talking .char-svg {
     animation: charBounce 0.48s var(--ease-spring) 2;
   }
 
   @keyframes charIdle {
     0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-4px) rotate(1.5deg); }
+    50% { transform: translateY(-3px) rotate(1.5deg); }
   }
 
   @keyframes charBounce {
     0%, 100% { transform: translateY(0) scale(1); }
-    40% { transform: translateY(-10px) scale(1.06, 0.96); }
+    40% { transform: translateY(-8px) scale(1.06, 0.96); }
     70% { transform: translateY(2px) scale(0.97, 1.03); }
   }
 
-  /* 眨眼動畫 */
-  .eye-lid {
-    transform-origin: center;
-    animation: blinkEye 4.6s infinite;
-  }
+  .eye-lid { transform-origin: center; animation: blinkEye 4.6s infinite; }
   @keyframes blinkEye {
     0%, 92%, 100% { transform: scaleY(1); }
     95% { transform: scaleY(0.1); }
   }
 
-  /* 揮手動畫 */
-  .wave-arm {
-    transform-origin: 64px 54px;
-    animation: waveHand 2.4s ease-in-out infinite;
-  }
+  .wave-arm { transform-origin: 64px 54px; animation: waveHand 2.4s ease-in-out infinite; }
   @keyframes waveHand {
     0%, 100% { transform: rotate(0deg); }
     25% { transform: rotate(-18deg); }
@@ -246,105 +402,19 @@
     75% { transform: rotate(-14deg); }
   }
 
-  /* 圍巾飄動 */
-  .scarf-tail {
-    transform-origin: 48px 46px;
-    animation: scarfWind 2.8s ease-in-out infinite;
-  }
+  .scarf-tail { transform-origin: 48px 46px; animation: scarfWind 2.8s ease-in-out infinite; }
   @keyframes scarfWind {
     0%, 100% { transform: rotate(0deg) skewX(0deg); }
     50% { transform: rotate(6deg) skewX(-5deg); }
   }
 
-  /* 說話嘴巴開合 */
-  .avatar-wrap.talking .char-mouth {
+  .avatar-dock.talking .char-mouth {
     animation: mouthTalk 0.22s ease-in-out infinite alternate;
     transform-origin: 42px 35px;
   }
   @keyframes mouthTalk {
     from { transform: scaleY(0.6); }
     to { transform: scaleY(1.45); }
-  }
-
-  .speech-area {
-    flex: 1;
-    min-width: 0;
-    position: relative;
-    z-index: 1;
-  }
-
-  .char-meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 5px;
-    flex-wrap: wrap;
-  }
-
-  .char-name {
-    font-size: 0.82rem;
-    font-weight: 800;
-    background: var(--accent);
-    color: #fff;
-    padding: 2px 9px;
-    border-radius: 999px;
-  }
-
-  .char-mood {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  .speech-bubble {
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-border);
-    border-radius: 13px;
-    padding: 9px 12px;
-    font-size: 0.94rem;
-    font-weight: 600;
-    color: var(--text);
-    line-height: 1.5;
-    position: relative;
-  }
-
-  .speech-bubble::before {
-    content: "";
-    position: absolute;
-    left: -7px;
-    top: 16px;
-    width: 12px;
-    height: 12px;
-    background: var(--accent-soft);
-    border-left: 1px solid var(--accent-border);
-    border-bottom: 1px solid var(--accent-border);
-    transform: rotate(45deg);
-  }
-
-  .speech-actions {
-    display: flex;
-    gap: 6px;
-    margin-top: 7px;
-    flex-wrap: wrap;
-  }
-
-  .mini-prompt {
-    appearance: none;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-muted);
-    font-size: 0.76rem;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-
-  .mini-prompt:active {
-    transform: scale(0.94);
-    background: var(--accent);
-    color: #fff;
   }
 
   /* 頁面切換 */
@@ -383,7 +453,7 @@
     font-weight: 700;
   }
 
-  /* 路線規劃總覽卡片（含走路小人進度軌跡） */
+  /* 路線規劃總覽卡片 */
   .route-box {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -512,7 +582,7 @@
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.45s var(--ease-spring), transform 0.45s var(--ease-spring); }
   .reveal.in-view { opacity: 1; transform: translateY(0); }
 
-  /* 時間軸行程卡片（點擊任何一張卡片，導遊會即時解說該站重點！） */
+  /* 時間軸行程卡片 */
   .timeline { position: relative; padding-left: 20px; margin-bottom: 16px; }
   .timeline::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--day-border, var(--accent-border)); }
 
@@ -585,55 +655,6 @@
   .note-card strong { display: block; color: var(--day-color, var(--accent)); margin-bottom: 4px; font-size: 1rem; }
   .footer-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .legend-note { text-align: center; font-size: 0.82rem; color: var(--text-muted); margin: 14px 0 6px; }
-
-  /* 懸浮迷你角色氣泡（往下滑動時在右下角陪伴） */
-  .floating-buddy {
-    position: fixed;
-    right: 14px;
-    bottom: calc(66px + env(safe-area-inset-bottom));
-    z-index: 120;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--surface);
-    border: 1.5px solid var(--accent);
-    border-radius: 999px;
-    padding: 5px 12px 5px 6px;
-    box-shadow: 0 8px 24px rgba(15, 25, 35, 0.18);
-    cursor: pointer;
-    transform: translateY(90px);
-    opacity: 0;
-    transition: transform 0.35s var(--ease-spring), opacity 0.3s ease;
-  }
-
-  .floating-buddy.visible {
-    transform: translateY(0);
-    opacity: 1;
-  }
-
-  .floating-buddy:active { transform: scale(0.94); }
-
-  .fb-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--accent-soft);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    animation: charIdle 2.6s ease-in-out infinite;
-  }
-
-  .fb-text {
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: var(--accent);
-    max-width: 170px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 
   /* 底部快捷列 */
   .bottom-bar {
@@ -747,67 +768,6 @@
 </header>
 
 <main class="container">
-
-  <!-- ==================== 人物陪伴導遊角色舞台 ==================== -->
-  <section class="companion-stage" id="companionStage" aria-label="首爾旅行陪伴導遊">
-    <div class="avatar-wrap talking" id="avatarWrap" onclick="pokeGuide()" title="點我聽導遊提醒！">
-      <!-- 原創向量插畫角色：戴毛帽圍圍巾的冬季首爾隨行小導遊 -->
-      <svg class="char-svg" viewBox="0 0 88 94" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- 腳步陰影 -->
-        <ellipse cx="42" cy="89" rx="20" ry="4" fill="#1A1D20" fill-opacity="0.12"/>
-        <!-- 圍巾飄帶 -->
-        <path class="scarf-tail" d="M48 45C56 44 65 48 67 55C62 56 54 53 48 50Z" fill="#E06D53"/>
-        <!-- 身體大衣 -->
-        <path d="M26 50C26 44 33 41 42 41C51 41 58 44 58 50L61 78C61 81 58 83 55 83H29C26 83 23 81 23 78L26 50Z" fill="#2C4A63"/>
-        <!-- 大衣扣子與相機背帶 -->
-        <line x1="31" y1="43" x2="53" y2="73" stroke="#D9A05B" stroke-width="3" stroke-linecap="round"/>
-        <rect x="46" y="65" width="13" height="10" rx="2.5" fill="#1F2933"/>
-        <circle cx="52.5" cy="70" r="3" fill="#93C5FD"/>
-        <!-- 左手 -->
-        <path d="M26 51C20 55 18 63 21 68" stroke="#2C4A63" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="21" cy="69" r="3.5" fill="#F6C8A8"/>
-        <!-- 右手（揮手動畫） -->
-        <g class="wave-arm">
-          <path d="M58 51C65 46 71 41 73 35" stroke="#2C4A63" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="73" cy="34" r="4" fill="#F6C8A8"/>
-        </g>
-        <!-- 脖子圍巾圈 -->
-        <rect x="29" y="40" width="26" height="8" rx="4" fill="#E06D53"/>
-        <!-- 頭部 -->
-        <circle cx="42" cy="27" r="15" fill="#F9D5BC"/>
-        <!-- 腮紅 -->
-        <ellipse cx="33" cy="30" rx="2.8" ry="1.6" fill="#F28B82" fill-opacity="0.65"/>
-        <ellipse cx="51" cy="30" rx="2.8" ry="1.6" fill="#F28B82" fill-opacity="0.65"/>
-        <!-- 眼睛（眨眼動畫） -->
-        <g class="eye-lid">
-          <circle cx="36.5" cy="26" r="2.1" fill="#1E242B"/>
-          <circle cx="47.5" cy="26" r="2.1" fill="#1E242B"/>
-          <circle cx="37.2" cy="25.3" r="0.7" fill="#FFFFFF"/>
-          <circle cx="48.2" cy="25.3" r="0.7" fill="#FFFFFF"/>
-        </g>
-        <!-- 嘴巴（說話開合動畫） -->
-        <ellipse class="char-mouth" cx="42" cy="33" rx="2.6" ry="2" fill="#D9534F"/>
-        <!-- 冬季毛帽 -->
-        <path d="M26 23C26 13 33 8 42 8C51 8 58 13 58 23H26Z" fill="#E06D53"/>
-        <rect x="25" y="20" width="34" height="5.5" rx="2.75" fill="#F4EFE6"/>
-        <circle cx="42" cy="6" r="4.5" fill="#F4EFE6"/>
-      </svg>
-    </div>
-
-    <div class="speech-area">
-      <div class="char-meta">
-        <span class="char-name" id="charName">首爾隨行嚮導 · 小宇</span>
-        <span class="char-mood" id="charMood">● 抵達首爾模式</span>
-      </div>
-      <div class="speech-bubble" id="speechText">
-        歡迎出發！今天 15:40 桃園 T1 飛仁川 T2，落地後直接去 B1 29 號月台搭 6001 巴士就能直達忠武路喔！
-      </div>
-      <div class="speech-actions">
-        <button type="button" class="mini-prompt" onclick="nextTip()">💬 下一句提醒</button>
-        <button type="button" class="mini-prompt" onclick="openModal()">🎫 看機票住宿碼</button>
-      </div>
-    </div>
-  </section>
 
   <!-- ==================== DAY 1 ==================== -->
   <section class="day-section active" id="day-1" style="--day-color:#223E52; --day-soft:#E8F0F5; --day-border:#C1D2DE;">
@@ -1739,13 +1699,62 @@
     </div>
   </section>
 
-  <p class="legend-note">點擊任一張行程的「💬 導遊解說」或上方小宇頭像，即可切換陪伴提醒 · <strong>N</strong> Naver Map / <strong>G</strong> Google Maps</p>
+  <p class="legend-note">右下角小宇可任意拖曳移動 · 點「💬 導遊解說」即刻疊加提醒 · <strong>N</strong> Naver Map / <strong>G</strong> Google Maps</p>
 </main>
 
-<!-- 捲動到底部時出現的右下角懸浮陪伴小人 -->
-<div class="floating-buddy" id="floatingBuddy" onclick="scrollToCompanion()">
-  <div class="fb-avatar">🧣</div>
-  <div class="fb-text" id="fbText">小宇陪你逛首爾 · 點我看提醒</div>
+<!-- ==================== 右下角常駐懸浮＋可任意拖曳導遊角色與疊加氣泡 ==================== -->
+<div class="floating-companion" id="floatingCompanion">
+  <!-- 疊加對話氣泡 -->
+  <div class="overlay-bubble" id="overlayBubble">
+    <div class="ob-header">
+      <div class="ob-title-wrap">
+        <span class="char-name">嚮導小宇</span>
+        <span class="char-mood" id="charMood">● 抵達首爾</span>
+      </div>
+      <button type="button" class="ob-min-btn" onclick="toggleBubble(false)" title="收合對話框">−</button>
+    </div>
+    <p class="speech-text" id="speechText">歡迎出發！今天 15:40 桃園 T1 飛仁川 T2，落地後直接去 B1 29 號月台搭 6001 巴士就能直達忠武路喔！</p>
+    <div class="speech-actions">
+      <div class="speech-btns">
+        <button type="button" class="mini-prompt" onclick="nextTip()">💬 下一句</button>
+        <button type="button" class="mini-prompt" onclick="openModal()">🎫 憑證碼</button>
+      </div>
+      <span class="drag-hint">✥ 按住角色可拖曳</span>
+    </div>
+  </div>
+
+  <!-- 可拖曳角色本體 -->
+  <div class="avatar-dock talking" id="avatarDock" title="點我展開/切換提醒，按住可任意移動位置">
+    <span class="unread-dot">💬</span>
+    <svg class="char-svg" viewBox="0 0 88 94" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="42" cy="89" rx="20" ry="4" fill="#1A1D20" fill-opacity="0.12"/>
+      <path class="scarf-tail" d="M48 45C56 44 65 48 67 55C62 56 54 53 48 50Z" fill="#E06D53"/>
+      <path d="M26 50C26 44 33 41 42 41C51 41 58 44 58 50L61 78C61 81 58 83 55 83H29C26 83 23 81 23 78L26 50Z" fill="#2C4A63"/>
+      <line x1="31" y1="43" x2="53" y2="73" stroke="#D9A05B" stroke-width="3" stroke-linecap="round"/>
+      <rect x="46" y="65" width="13" height="10" rx="2.5" fill="#1F2933"/>
+      <circle cx="52.5" cy="70" r="3" fill="#93C5FD"/>
+      <path d="M26 51C20 55 18 63 21 68" stroke="#2C4A63" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="21" cy="69" r="3.5" fill="#F6C8A8"/>
+      <g class="wave-arm">
+        <path d="M58 51C65 46 71 41 73 35" stroke="#2C4A63" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="73" cy="34" r="4" fill="#F6C8A8"/>
+      </g>
+      <rect x="29" y="40" width="26" height="8" rx="4" fill="#E06D53"/>
+      <circle cx="42" cy="27" r="15" fill="#F9D5BC"/>
+      <ellipse cx="33" cy="30" rx="2.8" ry="1.6" fill="#F28B82" fill-opacity="0.65"/>
+      <ellipse cx="51" cy="30" rx="2.8" ry="1.6" fill="#F28B82" fill-opacity="0.65"/>
+      <g class="eye-lid">
+        <circle cx="36.5" cy="26" r="2.1" fill="#1E242B"/>
+        <circle cx="47.5" cy="26" r="2.1" fill="#1E242B"/>
+        <circle cx="37.2" cy="25.3" r="0.7" fill="#FFFFFF"/>
+        <circle cx="48.2" cy="25.3" r="0.7" fill="#FFFFFF"/>
+      </g>
+      <ellipse class="char-mouth" cx="42" cy="33" rx="2.6" ry="2" fill="#D9534F"/>
+      <path d="M26 23C26 13 33 8 42 8C51 8 58 13 58 23H26Z" fill="#E06D53"/>
+      <rect x="25" y="20" width="34" height="5.5" rx="2.75" fill="#F4EFE6"/>
+      <circle cx="42" cy="6" r="4.5" fill="#F4EFE6"/>
+    </svg>
+  </div>
 </div>
 
 <!-- 底部快捷列 -->
@@ -1829,6 +1838,7 @@
   let showAll = false;
   let currentDay = '1';
   let tipIndex = 0;
+  let bubbleOpen = true;
   const fontOrder = ['md', 'lg', 'xl'];
   const fontLabels = { md: '字體：中', lg: '字體：大', xl: '字體：特大' };
   let curFont = 'lg';
@@ -1836,7 +1846,7 @@
   /* 每日隨行角色專屬台詞庫 */
   const guideScripts = {
     '1': {
-      mood: '● 抵達首爾模式',
+      mood: '● 抵達首爾',
       lines: [
         '歡迎出發！今天 15:40 桃園 T1 飛仁川 T2，落地後直接去 B1 29 號月台搭 6001 巴士就能直達忠武路喔！',
         '小提醒：COMOCASA 的門禁密碼會在今天 15:30 發送，記得先截圖存起來，21:30 抵達直接輸入就能進房！',
@@ -1844,7 +1854,7 @@
       ]
     },
     '2': {
-      mood: '● 三清洞看展＆燈節模式',
+      mood: '● 看展＆燈節',
       lines: [
         '早安！10:00 MMCA 徐道獲展已經購票完成啦，我們 09:45 到現場換票剛剛好，預留 2 小時慢慢逛！',
         '今天全程由北往南順向散步：MMCA → 北村韓屋村 → 雲峴宮 → 17:30 光化門聖誕市集 → 清溪川燈節，完全不走回頭路！',
@@ -1852,7 +1862,7 @@
       ]
     },
     '3': {
-      mood: '● 雙館看展＆明洞購物模式',
+      mood: '● 雙館＆明洞',
       lines: [
         '週六早安！10:00 先去漢南洞看 Leeum 美術館（具貞阿特展＋古美術），12:20 就在旁邊的 Parc Seoul 吃午餐！',
         '午後跨漢南大橋去清潭新世界藝廊看 Jean Jullien《LUGO》，大約 15:45 叫計程車回明洞樂天百貨拍聖誕燈飾～',
@@ -1860,7 +1870,7 @@
       ]
     },
     '4': {
-      mood: '● 龐畢度＆南山日落模式',
+      mood: '● 龐畢度＆南山',
       lines: [
         '週日出發去汝矣島 63 大樓看龐畢度雙展（夏卡爾＋Refik Anadol），10:00 開館進去逛 2.5 小時最充裕！',
         '今天日落時間大約 17:17，我們 15:00 左右到南山纜車下站排隊；如果週末人太多，改搭 01A/01B 循環巴士上山最快！',
@@ -1868,7 +1878,7 @@
       ]
     },
     '5': {
-      mood: '● 悠閒收尾＆金浦返台模式',
+      mood: '● 金浦返台',
       lines: [
         '最後一天不趕時間！08:30 先去吃碗熱呼呼的希粥希粥，回來整理行李 10:00 退房出發～',
         '從乙支路 4 街站搭地鐵 5 號線「往傍花方向」一車直達金浦機場，完全不用搬行李轉車！',
@@ -1877,36 +1887,36 @@
     }
   };
 
+  function toggleBubble(forceState) {
+    const bubble = document.getElementById('overlayBubble');
+    bubbleOpen = typeof forceState === 'boolean' ? forceState : !bubbleOpen;
+    bubble.classList.toggle('minimized', !bubbleOpen);
+  }
+
   let typeTimer;
-  function animateSpeech(text, scrollToTop = false) {
-    const bubble = document.getElementById('speechText');
-    const wrap = document.getElementById('avatarWrap');
-    const fb = document.getElementById('fbText');
+  function animateSpeech(text) {
+    const bubble = document.getElementById('overlayBubble');
+    const speechEl = document.getElementById('speechText');
+    const dock = document.getElementById('avatarDock');
 
-    wrap.classList.remove('talking');
-    void wrap.offsetWidth;
-    wrap.classList.add('talking');
+    /* 說話時自動展開疊加對話框，不捲動頁面 */
+    toggleBubble(true);
 
-    fb.textContent = text;
+    dock.classList.remove('talking');
+    void dock.offsetWidth;
+    dock.classList.add('talking');
+
     clearInterval(typeTimer);
-    bubble.textContent = '';
+    speechEl.textContent = '';
     let i = 0;
     typeTimer = setInterval(() => {
-      bubble.textContent += text.charAt(i);
+      speechEl.textContent += text.charAt(i);
       i++;
       if (i >= text.length) {
         clearInterval(typeTimer);
-        setTimeout(() => wrap.classList.remove('talking'), 300);
+        setTimeout(() => dock.classList.remove('talking'), 300);
       }
-    }, 22);
-
-    if (scrollToTop) {
-      document.getElementById('companionStage').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }
-
-  function pokeGuide() {
-    nextTip();
+    }, 20);
   }
 
   function nextTip() {
@@ -1921,14 +1931,121 @@
     card.classList.add('active-stop');
     const msg = card.getAttribute('data-guide');
     if (msg) {
-      animateSpeech(msg, true);
+      /* 直接在目前角色所在位置疊加氣泡解說，完全不跳轉頁面 */
+      animateSpeech(msg);
     }
   }
 
-  function scrollToCompanion() {
-    document.getElementById('companionStage').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    nextTip();
-  }
+  /* ==================== 自由拖曳與邊緣吸附邏輯（支援手機觸控與滑鼠） ==================== */
+  (function initDraggableCompanion() {
+    const comp = document.getElementById('floatingCompanion');
+    const dock = document.getElementById('avatarDock');
+    let isDragging = false;
+    let hasMoved = false;
+    let startX = 0, startY = 0;
+    let startLeft = 0, startTop = 0;
+
+    function clampPosition(left, top) {
+      const rect = comp.getBoundingClientRect();
+      const pad = 10;
+      const maxLeft = window.innerWidth - rect.width - pad;
+      const maxTop = window.innerHeight - rect.height - 62;
+      return {
+        left: Math.max(pad, Math.min(left, maxLeft)),
+        top: Math.max(58, Math.min(top, maxTop))
+      };
+    }
+
+    function updateSideAlignment(leftPos) {
+      const rect = comp.getBoundingClientRect();
+      const centerX = leftPos + rect.width / 2;
+      if (centerX < window.innerWidth / 2) {
+        comp.classList.add('align-left');
+      } else {
+        comp.classList.remove('align-left');
+      }
+    }
+
+    function onPointerDown(e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      const rect = comp.getBoundingClientRect();
+      comp.style.right = 'auto';
+      comp.style.bottom = 'auto';
+      comp.style.left = rect.left + 'px';
+      comp.style.top = rect.top + 'px';
+
+      isDragging = true;
+      hasMoved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startLeft = rect.left;
+      startTop = rect.top;
+
+      comp.classList.remove('snapping');
+      comp.classList.add('dragging');
+      dock.setPointerCapture(e.pointerId);
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+        hasMoved = true;
+      }
+      if (!hasMoved) return;
+
+      const pos = clampPosition(startLeft + dx, startTop + dy);
+      comp.style.left = pos.left + 'px';
+      comp.style.top = pos.top + 'px';
+      updateSideAlignment(pos.left);
+    }
+
+    function onPointerUp(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      comp.classList.remove('dragging');
+      try { dock.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      if (!hasMoved) {
+        /* 單純點擊角色：若對話框收合則展開，若已展開則切換下一句提醒 */
+        if (!bubbleOpen) {
+          toggleBubble(true);
+        } else {
+          nextTip();
+        }
+        return;
+      }
+
+      /* 放開後平滑吸附至左或右螢幕邊緣，避免卡在正中央擋住文字 */
+      const rect = comp.getBoundingClientRect();
+      const pad = 12;
+      const snapLeft = (rect.left + rect.width / 2 < window.innerWidth / 2)
+        ? pad
+        : (window.innerWidth - rect.width - pad);
+      const clampedTop = clampPosition(snapLeft, rect.top).top;
+
+      comp.classList.add('snapping');
+      comp.style.left = snapLeft + 'px';
+      comp.style.top = clampedTop + 'px';
+      updateSideAlignment(snapLeft);
+    }
+
+    dock.addEventListener('pointerdown', onPointerDown);
+    dock.addEventListener('pointermove', onPointerMove);
+    dock.addEventListener('pointerup', onPointerUp);
+    dock.addEventListener('pointercancel', onPointerUp);
+
+    /* 視窗旋轉或尺寸改變時確保不超出畫面 */
+    window.addEventListener('resize', () => {
+      if (comp.style.left) {
+        const pos = clampPosition(parseFloat(comp.style.left), parseFloat(comp.style.top));
+        comp.style.left = pos.left + 'px';
+        comp.style.top = pos.top + 'px';
+        updateSideAlignment(pos.left);
+      }
+    });
+  })();
 
   /* 進場捲動動畫觀察器 */
   const observer = new IntersectionObserver((entries) => {
@@ -1947,19 +2064,12 @@
     });
   }
 
-  /* 頂部進度條與懸浮小人顯示控制 */
+  /* 頂部進度條 */
   window.addEventListener('scroll', () => {
     const doc = document.documentElement;
     const max = doc.scrollHeight - doc.clientHeight;
     const pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
     document.getElementById('scrollProgress').style.width = pct + '%';
-
-    const fb = document.getElementById('floatingBuddy');
-    if (doc.scrollTop > 220) {
-      fb.classList.add('visible');
-    } else {
-      fb.classList.remove('visible');
-    }
   }, { passive: true });
 
   function cycleFont() {
@@ -2005,8 +2115,8 @@
       btn.textContent = '切回單日檢視';
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.day-section').forEach(s => s.classList.add('active'));
-      document.getElementById('charMood').textContent = '● 5 天全景總覽模式';
-      animateSpeech('已展開全部 5 天行程！點擊任何一站的「💬 導遊解說」，我都會立刻為你重點提醒喔！');
+      document.getElementById('charMood').textContent = '● 5 天全景';
+      animateSpeech('已展開全部 5 天行程！點任何一站的「💬 導遊解說」，氣泡會直接疊加在目前畫面解說，不跳頁！');
       triggerReveals();
     } else {
       selectDay('1');
